@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 // Demo, Auction, Token and Treasury pages still exist at /demo, /auction, /token, /treasury; they are just not linked from the nav.
 const NAV_ITEMS = [
   { href: "/",             label: "🏠 Home"        },
-  { href: "/decks",        label: "📊 Pitch Decks" },
+  { href: "/decks",        label: "📊 Presentation" },
   { href: "/player",       label: "🎥 Video"       },
   { href: "/infographic",  label: "🖼️ Infographic" },
-  { href: "/game",         label: "📱 App Preview" },
+  { href: "/game",         label: "📱 Demo" },
 ];
 
 // "/" is served by a static landing page, so use a plain anchor to force a full page load
