@@ -20,21 +20,28 @@
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
 
-<header class="nav" id="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="#top" aria-label="ArenzaTV home">
-      <img src="/home/assets/arenza-logo-sm.webp" width="155" height="32" alt="ArenzaTV">
-    </a>
-    <nav class="nav-links" aria-label="Primary">
-      <a href="#how">How it works</a>
-      <a href="#get">What you get</a>
-      <a href="#faq">FAQ</a>
-      <a href="/decks">Presentation</a>
-      <a href="/player">Video</a>
-      <a href="/infographic">Infographic</a>
-      <a href="/game">Demo</a>
+<header class="nav az-nav" id="nav">
+  <style>
+    .az-nav, .az-nav.stuck { background: rgba(15,23,42,0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .az-in { display: flex; align-items: center; gap: .5rem; height: 70px; padding: 0 .75rem; }
+    .az-in .az-logo { display: flex; align-items: center; flex-shrink: 0; margin-top: 10px; }
+    .az-in .az-logo img { height: 52px; width: auto; display: block; }
+    .az-in nav { display: flex; gap: .05rem; align-items: center; margin-left: auto; min-width: 0; }
+    .az-in nav a { padding: .4rem .8rem; font-size: .95rem; font-weight: 500; color: #94a3b8; text-decoration: none; border-radius: 8px; border: 1px solid transparent; white-space: nowrap; flex-shrink: 0; transition: all .2s ease; }
+    .az-in nav a::after { display: none; }
+    .az-in nav a:hover { color: #fff; }
+    .az-in nav a.on { color: #fff; font-weight: 700; background: linear-gradient(135deg, rgba(59,130,246,.25), rgba(139,92,246,.25)); border-color: rgba(139,92,246,.4); box-shadow: 0 0 12px rgba(139,92,246,.15); }
+    @media (max-width: 640px) { .az-in nav { overflow-x: auto; scrollbar-width: none; } .az-in nav::-webkit-scrollbar { display: none; } .az-in .az-logo img { height: 40px; } }
+  </style>
+  <div class="az-in">
+    <a class="az-logo" href="/" aria-label="ArenzaTV home"><img src="/home/assets/arenza-logo.webp" width="252" height="52" alt="ArenzaTV"></a>
+    <nav aria-label="Primary">
+      <a class="on" href="/" aria-current="page">&#127968; Home</a>
+      <a href="/decks">&#128202; Presentation</a>
+      <a href="/player">&#127909; Video</a>
+      <a href="/infographic">&#128444;&#65039; Infographic</a>
+      <a href="/game">&#128241; Demo</a>
     </nav>
-    <a class="btn btn-solid btn-sm" href="#trial"><span>Start free trial</span><i aria-hidden="true">&rarr;</i></a>
   </div>
 </header>
 
