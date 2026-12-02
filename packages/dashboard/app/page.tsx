@@ -1,4 +1,5 @@
 import { PdfSlideshow } from "./components/PdfSlideshow";
+import { FRICTIONLESS_SCRIPT } from "./data/frictionlessScript";
 
 /* ── Slide data (timing comes from cues.json, not hardcoded) ── */
 
@@ -44,6 +45,7 @@ export default function DashboardHome() {
         slides={FRICTIONLESS_SPORTS_SLIDES}
         audioSrc="/audio/frictionless-sports-engagement.mp3"
         cuesSrc="/audio/frictionless-sports-engagement-cues.json"
+        script={FRICTIONLESS_SCRIPT}
       />
 
       {/* Deck 1: Interactive Canvas (Sports V1) */}
