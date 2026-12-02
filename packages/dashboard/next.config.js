@@ -15,6 +15,12 @@ const nextConfig = {
     NEXT_PUBLIC_DEFAULT_NODE: process.env.NEXT_PUBLIC_DEFAULT_NODE ?? "0x0000000000000000000000000000000000000001",
     NEXT_PUBLIC_DEFAULT_CAMPAIGN: process.env.NEXT_PUBLIC_DEFAULT_CAMPAIGN ?? "0xdeadbeef00000000000000000000000000000000000000000000000000000000",
   },
+  async rewrites() {
+    // The marketing landing page is a static file in public/home
+    return {
+      beforeFiles: [{ source: '/', destination: '/home/index.html' }],
+    }
+  },
   async redirects() {
     return [
       {

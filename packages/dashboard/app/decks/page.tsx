@@ -1,5 +1,5 @@
-import { PdfSlideshow } from "./components/PdfSlideshow";
-import { FRICTIONLESS_SCRIPT } from "./data/frictionlessScript";
+import { PdfSlideshow } from "../components/PdfSlideshow";
+import { FRICTIONLESS_SCRIPT } from "../data/frictionlessScript";
 
 /* ── Slide data (timing comes from cues.json, not hardcoded) ── */
 

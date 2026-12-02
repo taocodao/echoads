@@ -4,11 +4,18 @@ import { usePathname } from "next/navigation";
 
 // Demo, Auction, Token and Treasury pages still exist at /demo, /auction, /token, /treasury; they are just not linked from the nav.
 const NAV_ITEMS = [
-  { href: "/",             label: "📊 Overview"    },
+  { href: "/",             label: "🏠 Home"        },
+  { href: "/decks",        label: "📊 Pitch Decks" },
   { href: "/player",       label: "🎥 Video"       },
   { href: "/infographic",  label: "🖼️ Infographic" },
   { href: "/game",         label: "📱 App Preview" },
 ];
+
+// "/" is served by a static landing page, so use a plain anchor to force a full page load
+function NavLink({ href, children, ...rest }: React.ComponentProps<typeof Link>) {
+  if (href === "/") return <a href="/" {...(rest as React.AnchorHTMLAttributes<HTMLAnchorElement>)}>{children}</a>;
+  return <Link href={href} {...rest}>{children}</Link>;
+}
 
 export function NavBar() {
   const pathname = usePathname();
@@ -28,14 +35,14 @@ export function NavBar() {
       zIndex: 50,
     }}>
       {/* Logo — top-left corner, big */}
-      <Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", flexShrink: 0, marginTop: 10 }}>
+      <a href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", flexShrink: 0, marginTop: 10 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/arenza-logo-real.png"
           alt="ArenzaTV"
           style={{ height: 52, width: "auto", display: "block" }}
         />
-      </Link>
+      </a>
 
       {/* Nav — tight to logo, single row */}
       <nav style={{
@@ -49,7 +56,7 @@ export function NavBar() {
         {NAV_ITEMS.map(({ href, label }) => {
           const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (
-            <Link
+            <NavLink
               key={href}
               href={href}
               style={{
@@ -70,7 +77,7 @@ export function NavBar() {
               }}
             >
               {label}
-            </Link>
+            </NavLink>
           );
         })}
       </nav>
