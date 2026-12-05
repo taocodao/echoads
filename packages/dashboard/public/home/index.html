@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ArenzaTV | The game night kit for bars and restaurants</title>
-<meta name="description" content="Arenza turns the live game on your TVs into a free pick'em league your guests play from their phones. Table QR codes, no app download, no hardware. You choose the prizes and own the opted-in guest list.">
-<meta property="og:title" content="ArenzaTV | Every table plays the game">
-<meta property="og:description" content="A free live-sports pick'em league your guests play from the table. 30-day free trial, no contract.">
+<title>ArenzaTV | A split window for any live stream</title>
+<meta name="description" content="Arenza adds a second window under any live-sports stream. The stream plays on top, untouched. Below it, a matched local offer: claim the reward, join the loyalty club, order. A proposed pilot with a simulated demo.">
+<meta property="og:title" content="ArenzaTV | Keep the stream. Add the offer.">
+<meta property="og:description" content="A split window for any live stream: the stream on top, a matched sponsor offer below, and one-tap claim and loyalty sign-up.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://www.arenza.tv/home/assets/hero-bar.jpg">
 <meta name="theme-color" content="#0A0E1A">
@@ -47,414 +47,498 @@
 
 <main id="main">
 
-<!-- ================= HERO ================= -->
 <section class="hero" id="top">
   <div class="hero-bg" aria-hidden="true">
     <img src="/home/assets/hero-bar.jpg" alt="" width="1600" height="900">
   </div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="dot-live"></span>Game night kit for bars and restaurants</p>
+      <p class="eyebrow"><span class="dot-live"></span>A split window for any live stream</p>
       <h1 class="display split">
-        <span class="line"><span>Every table</span></span>
-        <span class="line"><span><em>plays</em> the game.</span></span>
+        <span class="line"><span>Keep the stream.</span></span>
+        <span class="line"><span><em>Add</em> the offer.</span></span>
       </h1>
-      <p class="lede">Arenza turns the live game on your TVs into a free pick'em league your guests play from their phones. They scan the code on the table, make picks as the game unfolds, and win prizes you choose. You keep the list of guests who opt in, and you see who comes back.</p>
+      <p class="lede">Arenza adds a second window under any live-sports stream. The stream plays on top, untouched, in an embedded browser. Below it, a local sponsor shows an offer to the viewers it fits. They claim the reward or join the loyalty club with one tap.</p>
       <div class="cta-row">
-        <a class="btn btn-solid" href="#trial"><span>Start 30-day free trial</span><i aria-hidden="true">&rarr;</i></a>
-        <a class="btn btn-line" href="#how"><span>See how a night runs</span><i class="down" aria-hidden="true">&darr;</i></a>
+        <a class="btn btn-solid" href="/game"><span>Try the demo</span><i aria-hidden="true">&rarr;</i></a>
+        <a class="btn btn-line" href="#how"><span>See how it works</span><i class="down" aria-hidden="true">&darr;</i></a>
       </div>
       <ul class="checks" aria-label="Key facts">
-        <li>Free for fans</li>
-        <li>No app download</li>
-        <li>No hardware</li>
-        <li>No contract</li>
+        <li>Stream untouched</li>
+        <li>Matched offers only</li>
+        <li>Claim in one tap</li>
+        <li>Opt-in loyalty</li>
       </ul>
     </div>
 
-    <!-- Animated demo stage: reuses the orbit rings and the phone game loop from arenza.tv -->
-    <div class="stage" id="stage" role="region" aria-label="Simulated Arenza game night demo">
+    <div class="stage" id="stage" role="region" aria-label="Simulated Arenza split window demo">
       <div class="orbit" aria-hidden="true">
         <div class="orbit-ring ring-1"></div>
         <div class="orbit-ring ring-2"></div>
         <div class="orbit-ring ring-3"></div>
         <span class="orbit-node" style="--angle:270deg"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
-        <span class="orbit-node" style="--angle:180deg"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3M20 14v6h-6"/></svg></span>
-        <span class="orbit-node" style="--angle:90deg"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg></span>
-        <span class="orbit-node" style="--angle:0deg"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M17 6.5a3 3 0 0 1 0 5.6M21 20c0-2.6-1.5-4.4-3.6-5.1"/></svg></span>
+        <span class="orbit-node" style="--angle:180deg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>
+        <span class="orbit-node" style="--angle:90deg"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.2"/><path d="M3 10h18M16 14.5h2"/></svg></span>
+        <span class="orbit-node" style="--angle:0deg"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg></span>
       </div>
 
-      <!-- Bar TV -->
-      <div class="tv" aria-hidden="true">
-        <div class="tv-screen">
-          <div class="scorebug">
-            <span class="bug-live"><i></i></span>
-            <span class="bug-team">HBR <b id="scoreA">17</b></span>
-            <span class="bug-team">NSD <b id="scoreB">20</b></span>
-            <span class="bug-clock">Q3 <b id="clock">8:44</b></span>
-          </div>
-          <svg class="field" viewBox="0 0 400 150" preserveAspectRatio="none">
-            <rect x="0" y="0" width="400" height="150" fill="#0F2A22"/>
-            <rect x="0" y="0" width="36" height="150" fill="#12356B"/>
-            <rect x="364" y="0" width="36" height="150" fill="#7A1F1F"/>
-            <g stroke="rgba(255,255,255,.22)" stroke-width="1">
-              <path d="M68.8 0v150M101.6 0v150M134.4 0v150M167.2 0v150M200 0v150M232.8 0v150M265.6 0v150M298.4 0v150M331.2 0v150"/>
-            </g>
-            <path d="M36 0v150M364 0v150" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
-          </svg>
-          <span class="ball" id="ball"></span>
-          <div class="tv-flash" id="tvFlash"></div>
-          <div class="tv-lower">
-            <span class="tv-tag">THE CORNER TAP LEADERS</span>
-            <span class="tv-lead" id="tvLead">1 Dana R. 1,520 &nbsp;·&nbsp; 2 Marcus 1,380</span>
-          </div>
-        </div>
-        <div class="tv-stand"></div>
-      </div>
-
-      <!-- Guest phone -->
       <div class="phone" id="phone">
         <div class="phone-notch" aria-hidden="true"></div>
         <div class="app">
-          <div class="app-top">
-            <div class="app-venue">
-              <strong>The Corner Tap</strong>
-              <span><i class="dot-live"></i>LIVE · Q3 · <b id="clock2">8:44</b></span>
+          <div class="brow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <span>stream.example.tv/live</span>
+            <em>EMBEDDED</em>
+          </div>
+          <div class="vid" aria-hidden="true">
+            <div class="scorebug">
+              <span class="bug-live"><i></i></span>
+              <span class="bug-team">HBR <b>17</b></span>
+              <span class="bug-team">NSD <b>20</b></span>
+              <span class="bug-clock" id="clockWrap">Q3 <b id="clock">8:44</b></span>
             </div>
-            <div class="app-pts"><span id="pts">1,250</span><small>PTS</small></div>
+            <svg class="field" viewBox="0 0 400 150" preserveAspectRatio="none">
+              <rect x="0" y="0" width="400" height="150" fill="#0F2A22"/>
+              <rect x="0" y="0" width="36" height="150" fill="#12356B"/>
+              <rect x="364" y="0" width="36" height="150" fill="#7A1F1F"/>
+              <g stroke="rgba(255,255,255,.22)" stroke-width="1">
+                <path d="M68.8 0v150M101.6 0v150M134.4 0v150M167.2 0v150M200 0v150M232.8 0v150M265.6 0v150M298.4 0v150M331.2 0v150"/>
+              </g>
+              <path d="M36 0v150M364 0v150" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
+            </svg>
+            <span class="ball"></span>
+            <span class="vid-tag">STREAM UNTOUCHED</span>
           </div>
 
-          <div class="app-main" id="appMain" data-state="question">
-            <div class="card card-incoming" data-state="incoming">
+          <div class="strip" aria-hidden="true">
+            <span><i class="dot-live"></i><b id="stripLabel">Live stream</b></span>
+            <span id="stripRight">Offers at breaks</span>
+          </div>
+
+          <div class="panel" id="panel" data-state="idle">
+            <div class="card card-idle" data-state="idle">
+              <span class="pulse-orb dim" aria-hidden="true"></span>
+              <div>
+                <strong>Game on</strong>
+                <span>Offers appear at breaks, and only if they match you.</span>
+              </div>
+            </div>
+
+            <div class="card card-match" data-state="match">
               <span class="pulse-orb" aria-hidden="true"></span>
               <div>
-                <strong>Next pick incoming</strong>
-                <span>Question drops soon</span>
+                <strong>Break cue received</strong>
+                <span>Checking who should see this one</span>
               </div>
               <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
             </div>
 
-            <div class="card card-q" data-state="question">
-              <div class="q-head"><span class="q-tag">LIVE PICK</span><span class="q-pts">+<b id="qPts">150</b> PTS</span></div>
-              <p class="q-text" id="qText">Does this drive end in a touchdown?</p>
-              <div class="q-timer" aria-hidden="true"><span id="qBar"></span></div>
-              <div class="q-btns">
-                <button type="button" class="pick" id="pickA" data-pick="a">Yes</button>
-                <button type="button" class="pick" id="pickB" data-pick="b">No</button>
-              </div>
-              <p class="q-hint">Tap to try it. Free to play.</p>
-            </div>
-
-            <div class="card card-result" data-state="result">
-              <span class="res-icon" id="resIcon" aria-hidden="true"></span>
+            <div class="card card-skip" data-state="skip">
+              <span class="pulse-orb dim" aria-hidden="true"></span>
               <div>
-                <strong id="resTitle">Correct</strong>
-                <span id="resSub">You called it. Standings updated.</span>
+                <strong>No offer this break</strong>
+                <span>Nothing nearby matched, so you see no ad. The stream carries on.</span>
               </div>
             </div>
 
-            <div class="card card-prize" data-state="prize">
-              <div class="prize-top"><span class="q-tag tag-prize">PRIZE UNLOCKED</span><span class="prize-by">Set by the venue</span></div>
-              <p class="prize-name">Wings basket</p>
-              <div class="prize-code">
+            <div class="card card-ad" data-state="ad">
+              <div class="ad-banner">
+                <span class="ad-tag">SPONSORED</span>
+                <div><b>Tapas Night</b><small>Every Wednesday, 6 PM</small></div>
+                <div class="ad-timer" aria-hidden="true"><span id="adBar"></span></div>
+              </div>
+              <div class="ad-meta">
+                <span class="ad-logo" aria-hidden="true">M</span>
+                <div><strong>Maple Street Grill</strong><span>MATCHED FOR YOU · 1.4 MI</span></div>
+              </div>
+              <div class="ad-offer">Free appetizer with any entree<small>Tap Claim to save it to your wallet</small></div>
+              <div class="ad-btns">
+                <button type="button" class="cta" id="ctaClaim" data-act="claim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Claim</span></button>
+                <button type="button" class="cta" id="ctaJoin" data-act="join"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg><span>Join club</span></button>
+                <button type="button" class="cta" id="ctaOrder" data-act="order"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2 11h10l2-8H7M9 20h.01M17 20h.01"/></svg><span>Order</span></button>
+              </div>
+            </div>
+
+            <div class="card card-pass" data-state="pass">
+              <div class="pass-top"><span class="q-tag">SAVED TO WALLET</span><span class="pass-by">Maple Street Grill</span></div>
+              <p class="pass-name">Free appetizer</p>
+              <div class="pass-code">
                 <span class="qr" aria-hidden="true"></span>
-                <div><small>Show this to your server</small><b>CT-4821</b></div>
+                <div><small>Show this to the cashier</small><b>MS-4821</b></div>
               </div>
-              <div class="prize-done" id="prizeDone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Redeemed at The Corner Tap</div>
+              <div class="pass-badges">
+                <span class="pass-badge club" id="badgeClub">Club member</span>
+                <span class="pass-badge" id="badgeOrder">Order link sent</span>
+              </div>
+              <div class="pass-done" id="passDone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Confirmed by staff</span></div>
             </div>
-
-            <span class="fly" id="fly" aria-hidden="true">+150 PTS</span>
           </div>
 
-          <div class="board">
-            <div class="board-head"><span>Tonight's standings</span><span>PTS</span></div>
-            <div class="board-rows" id="boardRows">
-              <div class="row" data-id="dana" style="--i:0"><i>1</i><span>Dana R. <small>Table 7</small></span><b>1,520</b></div>
-              <div class="row" data-id="marcus" style="--i:1"><i>2</i><span>Marcus <small>Table 3</small></span><b>1,380</b></div>
-              <div class="row me" data-id="you" style="--i:2"><i>3</i><span>You <small>Table 12</small></span><b>1,250</b></div>
-              <div class="row" data-id="priya" style="--i:3"><i>4</i><span>Priya <small>Table 9</small></span><b>1,190</b></div>
-            </div>
+          <div class="tabs" aria-hidden="true">
+            <span id="tabOffers" class="on">Offers</span><span id="tabWallet">Wallet</span><span>Clubs</span><span>Me</span>
           </div>
         </div>
         <div class="phone-bar" aria-hidden="true"></div>
       </div>
 
-      <!-- Venue-side chip -->
-      <div class="venue-chip" aria-hidden="true">
-        <span class="chip-title">Venue dashboard</span>
+      <div class="ai-chip" aria-hidden="true">
+        <span class="chip-title">AI audience match <em>simulated</em></span>
+        <p class="ai-cue" id="aiCue">Waiting for a break</p>
+        <div class="ai-row me" id="aiRow0"><div><span id="aiWho0">Viewer 1 (this phone)</span><small id="aiWhy0">Lapsed diner, 1.4 mi, opted in</small></div><span class="ai-pill" id="aiPill0">SHOW 91</span></div>
+        <div class="ai-row" id="aiRow1"><div><span id="aiWho1">Viewer 2</span><small id="aiWhy1">Outside the service area</small></div><span class="ai-pill" id="aiPill1">SKIP</span></div>
+        <div class="ai-row" id="aiRow2"><div><span id="aiWho2">Viewer 3</span><small id="aiWhy2">Personalized ads turned off</small></div><span class="ai-pill" id="aiPill2">GENERIC</span></div>
+        <p class="ai-note">Uses only what viewers opt in to share. Offers go to matched viewers.</p>
+      </div>
+
+      <div class="spons-chip" aria-hidden="true">
+        <span class="chip-title">Sponsor dashboard</span>
         <div class="chip-stats">
-          <div><b id="statPlayers">38</b><small>players tonight</small></div>
-          <div><b id="statRedeem">10</b><small>prizes redeemed</small></div>
-          <div><b id="statOpt">27</b><small>opted in</small></div>
+          <div><b id="statShown">128</b><small>offers shown</small></div>
+          <div><b id="statClaim">19</b><small>claimed</small></div>
+          <div><b id="statJoin">7</b><small>joined club</small></div>
+          <div><b id="statConf">4</b><small>confirmed</small></div>
         </div>
       </div>
-      <p class="stage-note">Simulated demo. Fictional teams, venue and guests. <button type="button" class="demo-toggle" id="demoToggle" aria-pressed="false">Pause demo</button></p>
+      <p class="stage-note">Simulated demo. Fictional teams, sponsor and viewers. <button type="button" class="demo-toggle" id="demoToggle" aria-pressed="false">Pause demo</button></p>
       <p class="sr-only" id="demoStatus" role="status"></p>
     </div>
   </div>
 </section>
 
-<!-- ================= MARQUEE ================= -->
 <div class="marquee" aria-hidden="true">
   <div class="marquee-track">
-    <span>Free to play</span><i></i><span>Join from the table</span><i></i><span>No app download</span><i></i><span>Runs on the TVs you have</span><i></i><span>You pick the prizes</span><i></i><span>You own the guest list</span><i></i><span>No contract</span><i></i>
-    <span>Free to play</span><i></i><span>Join from the table</span><i></i><span>No app download</span><i></i><span>Runs on the TVs you have</span><i></i><span>You pick the prizes</span><i></i><span>You own the guest list</span><i></i><span>No contract</span><i></i>
+    <span>Stream on top</span><i></i><span>Offers below</span><i></i><span>Matched, not blasted</span><i></i><span>Claim in one tap</span><i></i><span>Join the club</span><i></i><span>Staff-confirmed</span><i></i><span>Any live stream</span><i></i>
+    <span>Stream on top</span><i></i><span>Offers below</span><i></i><span>Matched, not blasted</span><i></i><span>Claim in one tap</span><i></i><span>Join the club</span><i></i><span>Staff-confirmed</span><i></i><span>Any live stream</span><i></i>
   </div>
 </div>
 
-<!-- ================= PROBLEM ================= -->
 <section class="sec sec-problem" id="why">
   <div class="wrap two-col">
     <div class="reveal">
-      <p class="eyebrow">Why game night</p>
-      <h2 class="display">The game is on. <em>The phones are out.</em></h2>
+      <p class="eyebrow">Why a second window</p>
+      <h2 class="display">Fans are already <em>on a second screen.</em></h2>
     </div>
     <div class="reveal">
-      <p class="fill-text" id="fillText">Your guests already watch with a phone in one hand. Most of that attention goes to group chats and social feeds. Arenza gives it a job inside your four walls: a running contest tied to the game on your screens, with standings on the TV and a prize from your kitchen. Then it gives them a reason to come back next week, because the league keeps score all season.</p>
+      <p class="fill-text" id="fillText">Most fans watch live sports with a phone in hand. An ad on the broadcast reaches everyone and fits few of them. A split window puts an offer in front of a fan where they are already looking, at a break in play, only when it fits them, and lets them claim it with one tap before the moment passes. The stream itself never changes.</p>
     </div>
   </div>
   <div class="wrap"><div class="stats">
     <article class="stat reveal">
       <p class="stat-num"><span class="count" data-to="84">84</span>%</p>
-      <p class="stat-txt">of US adults use another device while watching live sports.</p>
-      <a class="src" href="https://www.emarketer.com/content/real-time-sports-moments-draw-second-screen-ad-engagement-from-distracted-viewers" target="_blank" rel="noopener">EMARKETER, citing Genius Sports</a>
+      <p class="stat-txt">of American adults use another device while watching live sports.</p>
+      <a class="src" href="https://www.geniussports.com/wp-content/uploads/2026/08/The-Companion-Screen-Survey-Genius-Sports.pdf" target="_blank" rel="noopener">Genius Sports Companion Screen survey, August 2026</a>
+    </article>
+    <article class="stat reveal">
+      <p class="stat-num"><span class="count" data-to="53">53</span>%</p>
+      <p class="stat-txt">of fans prefer targeted, personalized ads when given the choice. Only 19% prefer generic ones.</p>
+      <a class="src" href="https://www.geniussports.com/wp-content/uploads/2026/08/The-Companion-Screen-Survey-Genius-Sports.pdf" target="_blank" rel="noopener">Genius Sports, same survey</a>
     </article>
     <article class="stat reveal">
       <p class="stat-num"><span class="count" data-to="30">30</span>%</p>
-      <p class="stat-txt">more revenue on trivia nights, as one five-location taproom group told CNBC. A weekly contest fills slow nights. Arenza brings that habit to game night.</p>
-      <a class="src" href="https://www.cnbc.com/2023/04/07/trivia-night-boosts-profit-for-bars-restaurants.html" target="_blank" rel="noopener">CNBC, April 2023</a>
-    </article>
-    <article class="stat reveal">
-      <p class="stat-num"><span class="pre">Nearly</span>3 in 4</p>
-      <p class="stat-txt">new bar and grill loyalty members never returned within 90 days. Points alone did not bring them back. A weekly league gives them a date to return for.</p>
-      <a class="src" href="https://www.paytronix.com/blog/restaurant-loyalty-program-roi-guide" target="_blank" rel="noopener">Paytronix 2026 Loyalty Report</a>
+      <p class="stat-txt">pick a timeout or break as a moment they would welcome a relevant offer on their phone. Another 30% pick halftime.</p>
+      <a class="src" href="https://www.geniussports.com/wp-content/uploads/2026/08/The-Companion-Screen-Survey-Genius-Sports.pdf" target="_blank" rel="noopener">Genius Sports, same survey</a>
     </article>
   </div></div>
-  <p class="wrap fineprint reveal">These are industry figures, not Arenza results. Arenza is in its founding-venue pilot, and pilot numbers will be published here once they are measured.</p>
+  <p class="wrap fineprint reveal">These figures come from a vendor survey of 1,001 American adults and show stated preference, not behavior. They are not Arenza results. Arenza has no live results yet, and the demo above uses simulated data.</p>
 </section>
 
-<!-- ================= HOW IT WORKS (pipeline animation) ================= -->
 <section class="sec sec-how" id="how">
   <div class="wrap">
     <div class="sec-head reveal">
-      <p class="eyebrow">How a night runs</p>
-      <h2 class="display">From tent card to <em>Monday report.</em></h2>
-      <p class="sub">Set it up once. After that, a game night takes about as much work as turning on the TVs.</p>
+      <p class="eyebrow">How it works</p>
+      <h2 class="display">From stream link to <em>sponsor report.</em></h2>
+      <p class="sub">The provider keeps the stream. Arenza builds a window around it. The same six steps work for a school stream, a college game, a tournament or a local channel.</p>
     </div>
 
     <div class="pipe-grid">
       <div class="pipe-wrap reveal">
         <ol class="pipe" id="pipe">
           <li class="pnode" data-i="0">
-            <span class="pico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3M20 14v6h-6"/></svg></span>
-            <div><b>Tent cards on tables</b><span>Each card carries your venue's QR code.</span></div>
+            <span class="pico"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>
+            <div><b>Paste the stream link</b><span>Any live-sports page the provider already uses. Arenza checks that it can be embedded.</span></div>
           </li>
           <li class="pline" aria-hidden="true"></li>
           <li class="pnode" data-i="1">
-            <span class="pico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg></span>
-            <div><b>Guests join in the browser</b><span>A name, a table number, and an opt-in. No download.</span></div>
+            <span class="pico"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="7.5" rx="1.6"/><rect x="4" y="13" width="16" height="7.5" rx="1.6"/></svg></span>
+            <div><b>The split window opens</b><span>Stream on top, Arenza panel below. Nothing is placed over the video.</span></div>
           </li>
           <li class="pline" aria-hidden="true"></li>
           <li class="pnode" data-i="2">
-            <span class="pico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>
-            <div><b>Picks drop during the game</b><span>Free, quick calls on what happens next.</span></div>
+            <span class="pico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M9 3h6"/></svg></span>
+            <div><b>A break cue fires</b><span>From the game clock, a schedule or an operator button. Arenza does not read the stream.</span></div>
           </li>
           <li class="pline" aria-hidden="true"></li>
           <li class="pnode" data-i="3">
-            <span class="pico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4M7 13v-2M11 13V9M15 13v-3"/></svg></span>
-            <div><b>Standings on your TV</b><span>A leaderboard screen for any spare display.</span></div>
+            <span class="pico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>
+            <div><b>AI picks who sees what</b><span>Consent, distance, team and past offers decide. Viewers who do not match see no ad.</span></div>
           </li>
           <li class="pline" aria-hidden="true"></li>
           <li class="pnode" data-i="4">
-            <span class="pico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg></span>
-            <div><b>Winners redeem your prize</b><span>Staff confirm the code. Every redemption is logged.</span></div>
+            <span class="pico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.2"/><path d="M3 10h18M16 14.5h2"/></svg></span>
+            <div><b>The viewer claims and joins</b><span>Claim the reward, join the loyalty club or order. It lands in their wallet.</span></div>
           </li>
           <li class="pline" aria-hidden="true"></li>
           <li class="pnode" data-i="5">
             <span class="pico"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 17v-3M12 17v-6M15 17v-4"/></svg></span>
-            <div><b>Monday: your report</b><span>Who played, who came back, and your guest list.</span></div>
+            <div><b>Staff confirm, sponsor reports</b><span>Only redemptions a cashier confirmed are counted and billed.</span></div>
           </li>
         </ol>
 
         <div class="log">
-          <div class="log-bar"><span>night-log · simulated</span><button type="button" class="replay" id="replay">Replay the night</button></div>
+          <div class="log-bar"><span>break-log · simulated</span><button type="button" class="replay" id="replay">Replay the break</button></div>
           <div class="log-body" id="logBody" aria-live="off"></div>
         </div>
       </div>
 
-      <figure class="how-photo reveal">
-        <img src="/home/assets/table-qr.jpg" alt="A guest scanning a table tent card with a phone at a sports bar table" width="1200" height="900" loading="lazy">
-        <figcaption>Guests join from the table. The game on the TV does the rest.</figcaption>
+      <figure class="anatomy reveal">
+        <div class="anat-frame">
+          <div class="anat-url"><i></i><span>stream.example.tv/live</span><em>Your stream, your URL</em></div>
+          <div class="anat-top"><b>Embedded stream window</b><span>Same page, same ads, same chat. Arenza adds nothing to it.</span></div>
+          <div class="anat-edge">Hard edge. No overlay on the video.</div>
+          <div class="anat-bottom">
+            <b>Arenza panel</b>
+            <ul class="anat-list">
+              <li>Matched sponsor offer</li>
+              <li>Claim the reward</li>
+              <li>Join the loyalty club</li>
+              <li>Order ahead</li>
+            </ul>
+          </div>
+        </div>
+        <figcaption>Checked source by source. Some pages refuse to be embedded, and those need a different route, covered in the FAQ.</figcaption>
       </figure>
     </div>
   </div>
 </section>
 
-<!-- ================= WHAT YOU GET ================= -->
 <section class="sec sec-get" id="get">
   <div class="wrap">
     <div class="sec-head reveal">
       <p class="eyebrow">What you get</p>
-      <h2 class="display">Built for the venue, <em>not the network.</em></h2>
-      <p class="sub">Arenza runs next to whatever you already show. No overlay on the broadcast, no new boxes, no dependence on a league or a streaming platform.</p>
+      <h2 class="display">One window, <em>every kind of stream.</em></h2>
+      <p class="sub">Arenza sits beside whatever the provider already shows. No new camera, no change to the broadcast, no dependence on one platform.</p>
     </div>
 
     <div class="bento">
       <article class="tile tile-league reveal">
         <span class="tile-n">01</span>
-        <h3>A season league, not a one-off</h3>
-        <p>Weekly standings, a season leaderboard and an end-of-season prize give regulars a reason to pick the same night, every week.</p>
+        <h3>Matched, not blasted</h3>
+        <p>Each break reaches only the viewers an offer fits. The rest see nothing, so the sponsor does not pay for a blast and the viewer is not pestered.</p>
         <div class="weeks" aria-hidden="true">
-          <span style="--h:38%"><i>W1</i></span><span style="--h:46%"><i>W2</i></span><span style="--h:52%"><i>W3</i></span><span style="--h:61%"><i>W4</i></span><span style="--h:58%"><i>W5</i></span><span style="--h:72%"><i>W6</i></span><span style="--h:80%"><i>W7</i></span>
+          <span style="--h:22%"><i>B1</i></span><span style="--h:31%"><i>B2</i></span><span style="--h:27%"><i>B3</i></span><span style="--h:38%"><i>B4</i></span><span style="--h:34%"><i>B5</i></span><span style="--h:44%"><i>B6</i></span><span style="--h:41%"><i>B7</i></span>
         </div>
-        <small class="sample">Sample chart with illustrative data</small>
+        <small class="sample">Sample chart: share of viewers matched at each break. Illustrative data</small>
       </article>
 
       <article class="tile reveal">
         <span class="tile-n">02</span>
-        <h3>Prizes you control</h3>
-        <p>You choose what winners get: food, soft drinks, merch, the good booth. You set the budget and see every redemption.</p>
-        <ul class="chips"><li>Wings basket</li><li>Team hat</li><li>Front-row booth</li><li>$10 food credit</li></ul>
+        <h3>Claim, join, order</h3>
+        <p>Three buttons under the stream. One tap saves the reward, joins the merchant's loyalty club or opens ordering.</p>
+        <ul class="chips"><li>Claim reward</li><li>Join loyalty club</li><li>Order ahead</li><li>Save to wallet</li></ul>
       </article>
 
       <article class="tile reveal">
         <span class="tile-n">03</span>
-        <h3>A guest list you own</h3>
-        <p>Players opt in when they join. Their contact details belong to your venue and export whenever you want.</p>
+        <h3>A wallet that holds it</h3>
+        <p>Claimed offers and club cards sit in one place, each with a code the cashier can confirm.</p>
         <div class="guests" aria-hidden="true">
-          <div><span>Dana R.</span><i>Opted in</i><b>6 nights</b></div>
-          <div><span>Marcus T.</span><i>Opted in</i><b>4 nights</b></div>
-          <div><span>Priya S.</span><i>Opted in</i><b>3 nights</b></div>
+          <div><span>Free appetizer</span><i>Claimed</i><b>Maple Street Grill</b></div>
+          <div><span>Club card</span><i>Member</i><b>Maple Street Grill</b></div>
+          <div><span>Free vacuum</span><i>Unused</i><b>Example Car Wash</b></div>
         </div>
-        <div class="export" aria-hidden="true"><span>guests_corner-tap.csv</span><b>Export</b></div>
-        <small class="sample">Sample list with illustrative data</small>
+        <div class="export" aria-hidden="true"><span>Apple Wallet and Google Wallet</span><b>Later step</b></div>
+        <small class="sample">Sample wallet with fictional merchants</small>
       </article>
 
       <article class="tile tile-report reveal">
         <span class="tile-n">04</span>
-        <h3>A weekly repeat-visit report</h3>
-        <p>See how many players came back, which games filled tables, and which prizes moved.</p>
+        <h3>A sponsor report you can trust</h3>
+        <p>See how many offers were shown, claimed and confirmed. Unconfirmed redemptions are listed apart and never billed.</p>
         <div class="report" aria-hidden="true">
-          <div><b class="count" data-to="126">126</b><small>players this week</small></div>
-          <div><b class="count" data-to="41">41</b><small>returning players</small></div>
-          <div><b class="count" data-to="33">33</b><small>prizes redeemed</small></div>
+          <div><b class="count" data-to="412">412</b><small>offers shown</small></div>
+          <div><b class="count" data-to="58">58</b><small>claimed</small></div>
+          <div><b class="count" data-to="21">21</b><small>confirmed by staff</small></div>
         </div>
         <small class="sample">Sample report with illustrative data</small>
       </article>
 
       <article class="tile reveal">
         <span class="tile-n">05</span>
-        <h3>Runs on what you have</h3>
-        <p>Guests use their own phones. The leaderboard opens in a browser on any spare TV. There is nothing to install behind the bar.</p>
+        <h3>The stream stays yours</h3>
+        <p>Same URL, same ads, same chat. Arenza needs no integration with the stream. The source page still has to allow embedding.</p>
       </article>
 
       <article class="tile reveal">
         <span class="tile-n">06</span>
-        <h3>City bragging rights</h3>
-        <p>Your venue joins a city leaderboard once other venues near you are live, so your regulars play for the room as well as for themselves.</p>
+        <h3>Built for any provider</h3>
+        <p>The window is the same whether the stream comes from a school, a college, an event organizer or a local channel.</p>
+        <ul class="chips"><li>School streams</li><li>College athletics</li><li>Tournaments</li><li>Local channels</li><li>Venue screens</li></ul>
       </article>
     </div>
   </div>
 </section>
 
+<section class="sec sec-pricing" id="models">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Ways to start</p>
+      <h2 class="display">Start free. <em>Test the rest.</em></h2>
+      <p class="sub">Nothing is priced yet. The pilot costs merchants nothing, and every later term is a hypothesis to test with partners first.</p>
+    </div>
 
-<!-- ================= RULES (dark break with spotlight) ================= -->
+    <div class="plans">
+      <article class="plan reveal">
+        <h3>Pay for results</h3>
+        <p class="price txt"><b>To be tested</b></p>
+        <p class="plan-for">Merchants pay only for redemptions that staff confirmed.</p>
+        <ul>
+          <li>No rate set yet</li>
+          <li>Needs a merchant to say yes first</li>
+          <li>Unconfirmed redemptions never billed</li>
+          <li>Counted in the weekly report</li>
+        </ul>
+        <a class="btn btn-line" href="#trial"><span>Talk to us</span><i aria-hidden="true">&rarr;</i></a>
+      </article>
+
+      <article class="plan plan-pro reveal">
+        <span class="plan-flag">Start here</span>
+        <h3>Free pilot</h3>
+        <p class="price"><span class="cur">$</span><b>0</b><small>pilot fee for merchants</small></p>
+        <p class="plan-for">A small pilot with one provider and a handful of local merchants.</p>
+        <ul>
+          <li>Split window beside an embeddable stream</li>
+          <li>Matched offers with claim and join</li>
+          <li>Staff-confirmed redemption</li>
+          <li>Weekly report to the sponsor</li>
+          <li>Pause switch for the provider</li>
+        </ul>
+        <a class="btn btn-solid" href="#trial"><span>Request a demo</span><i aria-hidden="true">&rarr;</i></a>
+      </article>
+
+      <article class="plan reveal">
+        <h3>Season sponsor</h3>
+        <p class="price txt"><b>To be tested</b></p>
+        <p class="plan-for">A flat fee for a season, one sponsor per category.</p>
+        <ul>
+          <li>Priority at breaks</li>
+          <li>Monthly report</li>
+          <li>Needs provider approval</li>
+          <li>Terms set in writing before money moves</li>
+        </ul>
+        <a class="btn btn-line" href="#trial"><span>Talk to us</span><i aria-hidden="true">&rarr;</i></a>
+      </article>
+    </div>
+
+    <div class="compare reveal">
+      <h3>Where this sits among stream add-ons</h3>
+      <div class="cmp-rows">
+        <div class="cmp"><span>Twitch Extensions</span><b>A panel under the video</b><small>A webpage that sits inside Twitch, so it works there only. <a href="https://dev.twitch.tv/docs/extensions/" target="_blank" rel="noopener">Twitch documentation</a></small></div>
+        <div class="cmp"><span>YouTube embedded player</span><b>No overlays allowed</b><small>Overlays, frames or other elements may not cover any part of the player. <a href="https://developers.google.com/youtube/terms/required-minimum-functionality" target="_blank" rel="noopener">YouTube required minimum functionality</a></small></div>
+        <div class="cmp cmp-us"><span>Arenza</span><b>Beside it, never on top</b><small>Works with any page that allows embedding, with the panel in its own window below.</small></div>
+      </div>
+      <p class="fineprint">These are different products. Read this as context for the layout, not a feature comparison. Rules checked December 2026.</p>
+    </div>
+  </div>
+</section>
+
 <section class="sec sec-rules" id="rules">
   <div class="spot" aria-hidden="true"></div>
   <div class="wrap two-col">
     <div class="reveal">
-      <p class="eyebrow">Played straight</p>
-      <h2 class="display">Free to play. <em>Clear rules.</em></h2>
-      <p class="sub">Arenza is designed as a free, skill-based game. Nobody pays to enter and nobody wins cash.</p>
+      <p class="eyebrow">Targeted, not tracked</p>
+      <h2 class="display">AI picks the match. <em>Viewers keep control.</em></h2>
+      <p class="sub">These are design rules for the pilot. Counsel reviews each launch state before anything goes live.</p>
     </div>
     <ul class="rules">
-      <li class="reveal"><b>No purchase necessary</b><span>Any guest can play, whether or not they order.</span></li>
-      <li class="reveal"><b>Picks, not luck</b><span>Prizes go to the players who call the game best.</span></li>
-      <li class="reveal"><b>No alcohol prizes</b><span>Prizes are food, soft drinks, merch or seating.</span></li>
-      <li class="reveal"><b>Official rules on every game</b><span>Posted where players join, before they play.</span></li>
-      <li class="reveal"><b>Opt-in only</b><span>Guests choose whether your venue can contact them.</span></li>
+      <li class="reveal"><b>Consent first</b><span>Personalization starts only after a viewer opts in. No opt-in, no profile.</span></li>
+      <li class="reveal"><b>Opt-outs honored</b><span>A browser privacy signal such as Global Privacy Control counts as an opt-out. <a href="https://www.oag.ca.gov/Privacy/CCPA" target="_blank" rel="noopener">California requires covered businesses to honor it.</a></span></li>
+      <li class="reveal"><b>Adults only</b><span>No sign-ups from children under 13. Youth streams get contextual offers only.</span></li>
+      <li class="reveal"><b>Never on top of the video</b><span>The panel has its own window. YouTube and Twitch both bar covering their players.</span></li>
+      <li class="reveal"><b>Sponsors see counts</b><span>A merchant sees a name only when that viewer joins that merchant's club.</span></li>
+      <li class="reveal"><b>Clean categories</b><span>No alcohol, marijuana or gambling sponsors, which keeps school and youth streams clean.</span></li>
     </ul>
   </div>
-  <p class="wrap fineprint reveal">Promotion and alcohol rules differ by state. We review each launch state with promotions counsel before a venue goes live there.</p>
+  <p class="wrap fineprint reveal">Privacy and promotion rules differ by state. Oklahoma's consumer data privacy act <a href="https://www.bakerdonelson.com/consumer-data-privacy-law-guide-oklahoma" target="_blank" rel="noopener">takes effect January 1, 2027</a>. This page is not legal advice.</p>
 </section>
 
-<!-- ================= FAQ ================= -->
 <section class="sec sec-faq" id="faq">
   <div class="wrap faq-grid">
     <div class="reveal">
       <p class="eyebrow">Questions</p>
-      <h2 class="display">Asked by <em>owners.</em></h2>
+      <h2 class="display">Asked by <em>providers.</em></h2>
     </div>
     <div class="faq reveal">
       <details open>
-        <summary>Do my guests need to download an app?</summary>
-        <div><p>No. They scan the QR code on the table and play in their phone's browser.</p></div>
+        <summary>Does Arenza change our stream?</summary>
+        <div><p>No. The stream keeps its own URL, player, ads and chat. Arenza shows it in the top window and builds the panel underneath. Nothing is placed over the video.</p></div>
       </details>
       <details>
-        <summary>Do I need new TVs, tablets or boxes?</summary>
-        <div><p>No. Guests play on their own phones. The leaderboard is a web page you can open on any spare screen, or skip.</p></div>
+        <summary>Can any stream go in the top window?</summary>
+        <div><p>Not always. A site can tell browsers not to show its pages inside another page, using the <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options" target="_blank" rel="noopener">X-Frame-Options header</a> or the frame-ancestors setting. A YouTube video owner can <a href="https://support.google.com/youtube/answer/171780/" target="_blank" rel="noopener">switch embedding off</a>, and <a href="https://dev.twitch.tv/docs/embed/" target="_blank" rel="noopener">Twitch embeds need a declared parent domain</a> and must not be obscured. Arenza checks each link before it is added. For a page that refuses, the fallback is an in-app view or a side-by-side layout, and each one needs testing source by source.</p></div>
       </details>
       <details>
-        <summary>Which sports can we run?</summary>
-        <div><p>We are starting with pro and college football and basketball, the nights most venues already build around. More sports follow as the pilot grows.</p></div>
+        <summary>How does the break cue work?</summary>
+        <div><p>Arenza does not read the video. A cue comes from the game clock, a schedule the provider sets, or a button an operator presses. The stream and the panel are separate, so the timing is only as exact as the cue.</p></div>
       </details>
       <details>
-        <summary>What can we give away?</summary>
-        <div><p>Whatever suits your margins, as long as it is not alcohol: appetizers, soft drinks, merch, a reserved booth, food credit. You set the prizes and how many you give each night.</p></div>
+        <summary>How does the AI decide who sees an ad?</summary>
+        <div><p>It scores each opted-in viewer against the sponsor's offer using signals such as distance, favorite team, time of day and past offers. The sponsor sets the budget and how often one viewer can see the offer. The pilot can start with simple rules and add models once there is data. How well it works is untested, and Arenza has no results to show yet.</p></div>
       </details>
       <details>
-        <summary>Is this sports betting?</summary>
-        <div><p>Arenza is designed as a free-to-play, skill-based game, not wagering. There is no entry fee, no wagering and no cash prize. Guests make free picks and the venue awards its own prizes to the top players. Official rules are posted on every game, and we review each launch state with promotions counsel.</p></div>
+        <summary>What does a sponsor see?</summary>
+        <div><p>Counts: offers shown, claimed, joined and confirmed. A name or contact detail reaches a merchant only when that viewer joins that merchant's loyalty club.</p></div>
       </details>
       <details>
-        <summary>Who owns the guest data?</summary>
-        <div><p>You do. Guests who opt in share their contact details with your venue, and you can export the list at any time, including when you cancel.</p></div>
+        <summary>Can sponsors buy this next to a YouTube stream?</summary>
+        <div><p>This needs care. YouTube's developer policies bar selling sponsorships placed on or within the player without written approval, and bar selling ads on a page with YouTube data unless other content on that page offers enough independent value. The claim, wallet and loyalty features are meant to carry that value, and counsel should review the layout before any launch. <a href="https://developers.google.com/youtube/terms/developer-policies" target="_blank" rel="noopener">YouTube developer policies</a></p></div>
+      </details>
+      <details>
+        <summary>Are games part of this?</summary>
+        <div><p>No. The window works without them. Free polls or trivia could sit in the panel later, with no prize attached, but they are not part of the pilot.</p></div>
       </details>
       <details>
         <summary>Is Arenza live today?</summary>
-        <div><p>We are enrolling founding venues for our first pilot city now. Founding venues get the full product free for 30 days and direct access to the team.</p></div>
+        <div><p>No. This is a proposed pilot. The demo above uses simulated data, no sponsor has signed, and no provider has agreed. We are looking for the first provider and a few local merchants.</p></div>
       </details>
     </div>
   </div>
 </section>
 
-<!-- ================= PARTNERS ================= -->
 <section class="sec sec-partners" id="partners">
   <div class="wrap partners">
     <div class="reveal">
-      <p class="eyebrow">For distributors and sponsors</p>
-      <h2 class="display">Serve venues? <em>Bring Arenza.</em></h2>
+      <p class="eyebrow">For providers and sponsors</p>
+      <h2 class="display">Run a stream or a shop? <em>Pilot with Arenza.</em></h2>
     </div>
     <div class="partner-cards">
       <article class="pcard reveal">
-        <h3>TV and software providers to bars</h3>
-        <p>Offer Arenza to your commercial accounts as a game-night feature. We run co-marketing pilots market by market and share subscription revenue on referred venues.</p>
+        <h3>Stream providers</h3>
+        <p>Schools, colleges, leagues, organizers and local channels keep their stream and their URL. Revenue terms are agreed in writing before any sponsor money moves.</p>
       </article>
       <article class="pcard reveal">
-        <h3>Local sponsors</h3>
-        <p>Fund season prizes across the venues in a city and pay per redeemed prize. Open to non-alcohol brands and local businesses.</p>
+        <h3>Sponsors and merchants</h3>
+        <p>Fund an offer for a game or a season. The pilot is free for merchants, and later terms are tested with partners first. Open to non-alcohol businesses.</p>
       </article>
-      <a class="btn btn-line reveal" href="mailto:eric@arenza.tv?subject=Arenza%20partner%20pilot"><span>Talk about a pilot</span><i aria-hidden="true">&rarr;</i></a>
+      <a class="btn btn-line reveal" href="mailto:eric@arenza.tv?subject=Arenza%20split%20window%20pilot"><span>Talk about a pilot</span><i aria-hidden="true">&rarr;</i></a>
     </div>
   </div>
 </section>
 
-<!-- ================= CLOSER / TRIAL ================= -->
 <section class="closer" id="trial">
   <div class="closer-bg" aria-hidden="true"><img src="/home/assets/crowd-cheer.jpg" alt="" width="1600" height="900" loading="lazy"></div>
   <div class="wrap closer-grid">
     <div class="reveal">
-      <p class="eyebrow"><span class="dot-live"></span>Founding venues</p>
-      <h2 class="display display-xl">Game on at <em>every table.</em></h2>
-      <p class="lede">Tell us about your venue. We will set up your QR kit, run your first night with you, and you pay nothing for 30 days.</p>
+      <p class="eyebrow"><span class="dot-live"></span>Pilot partners</p>
+      <h2 class="display display-xl">Your stream, <em>our window.</em></h2>
+      <p class="lede">Tell us about your stream. We will check whether the page can be embedded and set up a demo split window with test offers.</p>
     </div>
-    <form class="trial reveal" id="trialForm" action="mailto:eric@arenza.tv?subject=Founding%20venue%20trial" method="post" enctype="text/plain">
-      <label>Venue name<input type="text" name="venue" autocomplete="organization" required aria-describedby="formNote"></label>
-      <label>City and state<input type="text" name="city" autocomplete="address-level2" required aria-describedby="formNote"></label>
+    <form class="trial reveal" id="trialForm" action="mailto:eric@arenza.tv?subject=Split%20window%20demo%20request" method="post" enctype="text/plain">
+      <label>Organization<input type="text" name="org" autocomplete="organization" required aria-describedby="formNote"></label>
+      <label>Stream link, if you have one<input type="text" name="stream" inputmode="url" autocomplete="off" aria-describedby="formNote"></label>
       <label>Your email<input type="email" name="email" autocomplete="email" required aria-describedby="formNote"></label>
-      <label>Screens showing games <select name="screens"><option>1 to 4</option><option>5 to 10</option><option>More than 10</option></select></label>
-      <button class="btn btn-solid" type="submit"><span>Request my free trial</span><i aria-hidden="true">&rarr;</i></button>
-      <p class="form-note" id="formNote" role="status">No card needed. This opens your email app with your details filled in. Or write to <a href="mailto:eric@arenza.tv?subject=Founding%20venue%20trial">eric@arenza.tv</a>.</p>
+      <label>I am a <select name="role"><option>Stream provider</option><option>Sponsor or merchant</option><option>Venue</option><option>Other</option></select></label>
+      <button class="btn btn-solid" type="submit"><span>Request a demo</span><i aria-hidden="true">&rarr;</i></button>
+      <p class="form-note" id="formNote" role="status">This opens your email app with your details filled in. Or write to <a href="mailto:eric@arenza.tv?subject=Split%20window%20demo%20request">eric@arenza.tv</a>.</p>
     </form>
   </div>
 </section>
@@ -466,7 +550,8 @@
     <img src="/home/assets/arenza-logo-sm.webp" width="165" height="34" alt="ArenzaTV" loading="lazy">
     <nav aria-label="Footer">
       <a href="#how">How it works</a>
-      <a href="#rules">Rules</a>
+      <a href="#models">Ways to start</a>
+      <a href="#rules">Privacy</a>
       <a href="#faq">FAQ</a>
       <a href="/decks">Presentation</a>
       <a href="/player">Video</a>
@@ -474,7 +559,7 @@
       <a href="/game">Demo</a>
       <a href="mailto:eric@arenza.tv">eric@arenza.tv</a>
     </nav>
-    <p class="legal">Arenza is free to play. No purchase necessary. Void where prohibited. Prizes are set and awarded by participating venues and never include alcohol. The on-page demo uses simulated game data with fictional teams, venues and guests. Photography on this page is illustrative. &copy; 2026 ArenzaTV Inc.</p>
+    <p class="legal">Arenza is a proposed pilot and nothing shown here is live. The on-page demo uses simulated data with fictional teams, sponsors and viewers, and the offers are examples. Survey figures come from the linked sources and are not Arenza results. Privacy and promotion rules differ by state, and this page is not legal advice. Photography is illustrative. &copy; 2026 ArenzaTV Inc.</p>
   </div>
 </footer>
 

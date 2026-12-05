@@ -1,5 +1,5 @@
-/* ArenzaTV landing page interactions.
-   The demo loop rebuilds the arenza.tv/game phone preview with simulated data. */
+/* ArenzaTV split-window landing page interactions.
+   The demo loop uses simulated data only. */
 (function () {
   'use strict';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -82,48 +82,57 @@
   /* ---------- Hero demo loop ---------- */
   var stage = $('#stage');
   if (stage) {
-    var main = $('#appMain'), qText = $('#qText'), qPts = $('#qPts'), qBar = $('#qBar');
-    var pickA = $('#pickA'), pickB = $('#pickB'), hint = $('.q-hint', stage);
-    var resCard = $('.card-result', stage), resTitle = $('#resTitle'), resSub = $('#resSub');
-    var fly = $('#fly'), ptsEl = $('#pts'), prizeDone = $('#prizeDone');
-    var scoreA = $('#scoreA'), scoreB = $('#scoreB'), ball = $('#ball'), flash = $('#tvFlash'), tvLead = $('#tvLead');
-    var clockEls = [$('#clock'), $('#clock2')];
-    var statPlayers = $('#statPlayers'), statRedeem = $('#statRedeem'), statOpt = $('#statOpt');
-    var rows = {};
-    $$('#boardRows .row').forEach(function (r) { rows[r.dataset.id] = r; });
-    var tvNames = { dana: 'Dana R.', marcus: 'Marcus', you: 'Table 12', priya: 'Priya' };
+    var panel = $('#panel'), cueEl = $('#aiCue'), stripLabel = $('#stripLabel'), stripRight = $('#stripRight');
+    var clockEl = $('#clock'), clockWrap = $('#clockWrap'), adBar = $('#adBar');
+    var ctaClaim = $('#ctaClaim'), ctaJoin = $('#ctaJoin'), ctaOrder = $('#ctaOrder');
+    var badgeClub = $('#badgeClub'), badgeOrder = $('#badgeOrder'), passDone = $('#passDone');
+    var tabOffers = $('#tabOffers'), tabWallet = $('#tabWallet');
+    var statShown = $('#statShown'), statClaim = $('#statClaim'), statJoin = $('#statJoin'), statConf = $('#statConf');
+    var demoStatus = $('#demoStatus'), demoToggle = $('#demoToggle');
+    var ai = [0, 1, 2].map(function (i) {
+      return { row: $('#aiRow' + i), who: $('#aiWho' + i), why: $('#aiWhy' + i), pill: $('#aiPill' + i) };
+    });
 
     var SCEN = [
-      { q: 'Does this drive end in a touchdown?', a: 'Yes', b: 'No', correct: 'a', pts: 150, from: 62, mid: 34, to: 5, flash: 'Touchdown', team: 'a', add: 7 },
-      { q: 'Next play: run or pass?', a: 'Run', b: 'Pass', correct: 'b', pts: 100, from: 22, mid: 26, to: 58, flash: '22-yard pass', team: null, add: 0 },
-      { q: 'Is the 42-yard field goal good?', a: 'Yes', b: 'No', correct: 'a', pts: 120, from: 58, mid: 60, to: 97, flash: 'Field goal', team: 'b', add: 3 }
+      { cue: 'Timeout cue from the game clock', ad: true, rows: [
+        { who: 'Viewer 1 (this phone)', why: 'Lapsed diner, 1.4 mi, opted in', dec: 'show', pill: 'SHOW 91' },
+        { who: 'Viewer 2', why: 'Outside the service area', dec: 'skip', pill: 'SKIP' },
+        { who: 'Viewer 3', why: 'Personalized ads turned off', dec: 'generic', pill: 'GENERIC' } ] },
+      { cue: 'Quarter break cue from the schedule', ad: false, rows: [
+        { who: 'Viewer 1 (this phone)', why: 'No nearby offer fits this break', dec: 'skip', pill: 'SKIP' },
+        { who: 'Viewer 2', why: 'Regular guest, 0.8 mi, opted in', dec: 'show', pill: 'SHOW 88' },
+        { who: 'Viewer 3', why: 'Personalized ads turned off', dec: 'generic', pill: 'GENERIC' } ] }
     ];
-    var st, offscreen = false, userPaused = false, paused = false, pickResolve = null, secs;
-    var demoStatus = $('#demoStatus'), demoToggle = $('#demoToggle');
+    var secs, offscreen = false, userPaused = false, paused = false, actResolve = null, acts, scenIdx = 0;
+    var BASE = { shown: 128, claim: 19, join: 7, conf: 4 };
+    var counts;
     function syncPause() { paused = offscreen || userPaused; }
 
-    function reset() {
-      st = { pts: 1250, a: 17, b: 20, prize: false, board: { dana: 1520, marcus: 1380, you: 1250, priya: 1190 } };
-      secs = 8 * 60 + 44;
-      ptsEl.textContent = fmt(st.pts);
-      scoreA.textContent = st.a; scoreB.textContent = st.b;
-      statPlayers.textContent = '37'; statRedeem.textContent = '10'; statOpt.textContent = '26';
-      prizeDone.classList.remove('show');
-      renderBoard(); renderClock();
-    }
-    function renderBoard() {
-      var ids = Object.keys(st.board).sort(function (x, y) { return st.board[y] - st.board[x]; });
-      ids.forEach(function (id, i) {
-        var r = rows[id];
-        r.style.setProperty('--i', i);
-        $('i', r).textContent = i + 1;
-        $('b', r).textContent = fmt(st.board[id]);
-      });
-      tvLead.textContent = '1 ' + tvNames[ids[0]] + ' ' + fmt(st.board[ids[0]]) + '  \u00B7  2 ' + tvNames[ids[1]] + ' ' + fmt(st.board[ids[1]]);
+    function setState(s) {
+      panel.dataset.state = s;
+      var wallet = s === 'pass';
+      tabOffers.classList.toggle('on', !wallet); tabWallet.classList.toggle('on', wallet);
     }
     function renderClock() {
-      var m = Math.floor(secs / 60), s = secs % 60, t = m + ':' + (s < 10 ? '0' : '') + s;
-      clockEls.forEach(function (el) { if (el) el.textContent = t; });
+      var m = Math.floor(secs / 60), s = secs % 60;
+      clockEl.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+    }
+    function bump(el, val) { el.textContent = val; restart(el, 'bump'); }
+    function resetAi(rows, cue) {
+      cueEl.textContent = cue || 'Waiting for a break';
+      ai.forEach(function (a, i) {
+        a.row.className = 'ai-row' + (i === 0 ? ' me' : '');
+        if (rows) { a.who.textContent = rows[i].who; a.why.textContent = rows[i].why; a.pill.textContent = rows[i].pill; }
+      });
+    }
+    function reset() {
+      secs = 8 * 60 + 44;
+      counts = { shown: BASE.shown, claim: BASE.claim, join: BASE.join, conf: BASE.conf };
+      statShown.textContent = counts.shown; statClaim.textContent = counts.claim;
+      statJoin.textContent = counts.join; statConf.textContent = counts.conf;
+      resetAi(SCEN[0].rows, null);
+      setState('idle');
+      renderClock();
     }
     function wait(ms) {
       if (reduce) ms = Math.min(ms, 1800);
@@ -136,90 +145,86 @@
         }, 100);
       });
     }
-    function waitPick(autoMs, autoPick) {
+    function setCta(btn, on) { btn.classList.toggle('done', on); }
+    function waitActs(autoMs) {
       return new Promise(function (res) {
-        pickResolve = res;
-        if (reduce) return; // wait for a real tap
+        actResolve = res;
+        if (reduce) return;
         wait(autoMs).then(function () {
-          if (pickResolve === res) { pickResolve = null; res({ pick: autoPick, user: false }); }
+          if (actResolve === res) { actResolve = null; res({ claim: true, join: true, auto: true }); }
         });
       });
     }
-    [pickA, pickB].forEach(function (btn) {
+    [ctaClaim, ctaJoin, ctaOrder].forEach(function (btn) {
       btn.addEventListener('click', function () {
-        if (!pickResolve) return;
-        var r = pickResolve; pickResolve = null;
-        r({ pick: btn.dataset.pick, user: true });
+        if (!panel.dataset.state || panel.dataset.state !== 'ad') return;
+        var act = btn.dataset.act;
+        acts[act] = true;
+        setCta(btn, true);
+        if (act === 'claim' && actResolve) { var r = actResolve; actResolve = null; r(acts); }
       });
     });
-    function bump(el, val) { el.textContent = val; restart(el, 'bump'); }
-    function setState(s) { main.dataset.state = s; }
 
-    async function round(sc, idx) {
-      // 1. "Next pick incoming"
-      setState('incoming');
-      ball.style.setProperty('--x', sc.from);
-      if (idx === 1) { bump(statPlayers, '38'); bump(statOpt, '27'); }
-      await wait(2300);
+    async function round(sc) {
+      acts = { claim: false, join: false, order: false };
+      [ctaClaim, ctaJoin, ctaOrder].forEach(function (b) { setCta(b, false); });
+      badgeClub.classList.remove('show'); badgeOrder.classList.remove('show'); passDone.classList.remove('show');
 
-      // 2. Question with countdown
-      qText.textContent = sc.q; qPts.textContent = sc.pts;
-      pickA.textContent = sc.a; pickB.textContent = sc.b;
-      [pickA, pickB].forEach(function (b) { b.classList.remove('sel', 'dim'); b.disabled = false; });
-      hint.textContent = 'Tap to try it. Free to play.';
-      qBar.style.animationPlayState = 'running';
-      qBar.style.setProperty('--dur', '5s');
-      restart(qBar, 'run');
-      setState('question');
-      ball.style.setProperty('--x', sc.mid);
-      var res = await waitPick(3300, sc.correct);
-      var chosen = res.pick === 'a' ? pickA : pickB, other = res.pick === 'a' ? pickB : pickA;
-      chosen.classList.add('sel'); other.classList.add('dim');
-      pickA.disabled = pickB.disabled = true;
-      qBar.style.animationPlayState = 'paused';
-      hint.textContent = res.user ? 'Pick locked in.' : 'Auto-picked for the demo.';
+      // 1. Stream plays, nothing happens in the panel
+      resetAi(sc.rows, 'Waiting for a break');
+      setState('idle');
+      stripLabel.textContent = 'Live stream'; stripRight.textContent = 'Offers at breaks';
+      clockWrap.classList.remove('brk');
+      await wait(2600);
+
+      // 2. A break cue fires, AI checks each viewer
+      clockWrap.classList.add('brk');
+      stripLabel.textContent = 'Break'; stripRight.textContent = 'Matching';
+      cueEl.textContent = sc.cue;
+      setState('match');
       await wait(1200);
-
-      // 3. The play happens on the TV
-      ball.style.setProperty('--x', sc.to);
-      await wait(900);
-      flash.textContent = sc.flash; restart(flash, 'show');
-      if (sc.team === 'a') { st.a += sc.add; bump(scoreA, st.a); }
-      if (sc.team === 'b') { st.b += sc.add; bump(scoreB, st.b); }
-      await wait(700);
-
-      // 4. Result, points fly up, standings move
-      var hit = res.pick === sc.correct;
-      resCard.classList.toggle('hit', hit); resCard.classList.toggle('miss', !hit);
-      resTitle.textContent = hit ? 'Correct' : 'Not this time';
-      resSub.textContent = hit ? 'You called it. Standings updated.' : 'No points this round. Next pick is coming.';
-      if (res.user && demoStatus) demoStatus.textContent = hit ? 'Correct. Plus ' + sc.pts + ' points.' : 'Not this time. No points this round.';
-      setState('result');
-      if (hit) {
-        fly.textContent = '+' + sc.pts + ' PTS'; restart(fly, 'go');
-        var from = st.pts; st.pts += sc.pts; st.board.you = st.pts;
-        tween(from, st.pts, 900, function (v) { ptsEl.textContent = fmt(v); });
-        await wait(500);
-        renderBoard();
+      for (var i = 0; i < 3; i++) {
+        ai[i].row.classList.add('decided', sc.rows[i].dec);
+        await wait(700);
       }
-      await wait(2300);
+      bump(statShown, ++counts.shown);
+      await wait(500);
 
-      // 5. Venue prize, then redemption logged on the venue side
-      if (hit && !st.prize) {
-        st.prize = true;
-        prizeDone.classList.remove('show');
-        setState('prize');
-        await wait(2400);
-        prizeDone.classList.add('show');
-        bump(statRedeem, '11');
-        await wait(2600);
+      // 3. Matched viewer sees the offer, others do not
+      if (!sc.ad) {
+        stripLabel.textContent = 'Break'; stripRight.textContent = 'No offer for you';
+        setState('skip');
+        if (demoStatus) demoStatus.textContent = 'No offer matched this viewer. No ad shown.';
+        await wait(3600);
+        return;
       }
+      stripLabel.textContent = 'Sponsored'; stripRight.textContent = 'Local, 17s';
+      setState('ad');
+      adBar.style.setProperty('--dur', '6s');
+      restart(adBar, 'run');
+      var res = await waitActs(4200);
+      if (res.auto) { acts.claim = true; setCta(ctaClaim, true); await wait(500); if (!acts.join) { acts.join = true; setCta(ctaJoin, true); } }
+      await wait(res.auto ? 700 : 1700);
+
+      // 4. Claim saves a pass to the wallet, join adds the club badge
+      bump(statClaim, ++counts.claim);
+      if (acts.join) { bump(statJoin, ++counts.join); badgeClub.classList.add('show'); }
+      if (acts.order) badgeOrder.classList.add('show');
+      stripLabel.textContent = 'Wallet'; stripRight.textContent = 'Offer saved';
+      if (demoStatus) demoStatus.textContent = 'Offer claimed and saved to the wallet.';
+      setState('pass');
+      await wait(2800);
+
+      // 5. Staff confirm at the counter, sponsor count moves
+      passDone.classList.add('show');
+      bump(statConf, ++counts.conf);
+      await wait(3000);
     }
     async function loop() {
       for (;;) {
         reset();
-        for (var i = 0; i < SCEN.length; i++) await round(SCEN[i], i);
-        await wait(1200);
+        for (var i = 0; i < SCEN.length; i++) { scenIdx = i; await round(SCEN[i]); }
+        await wait(1000);
       }
     }
 
@@ -233,21 +238,24 @@
       demoToggle.textContent = userPaused ? 'Play demo' : 'Pause demo';
       demoToggle.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
     });
-    if (!reduce) setInterval(function () { if (paused) return; secs = secs > 0 ? secs - 1 : 8 * 60 + 44; renderClock(); }, 1000);
+    if (!reduce) setInterval(function () {
+      if (paused || panel.dataset.state !== 'idle') return;
+      secs = secs > 0 ? secs - 1 : 8 * 60 + 44; renderClock();
+    }, 1000);
     loop();
   }
 
-  /* ---------- Game night pipeline ---------- */
+  /* ---------- Break pipeline ---------- */
   var pipe = $('#pipe');
   if (pipe) {
     var pnodes = $$('.pnode', pipe), plines = $$('.pline', pipe), logBody = $('#logBody'), replay = $('#replay');
     var LOG = [
-      ['6:40 PM', 'Tent cards out on 14 tables'],
-      ['6:55 PM', 'Table 12 scans in. Four players join'],
-      ['7:10 PM', 'Kickoff. First pick drops'],
-      ['7:48 PM', 'Leaderboard up on TV 3. Table 7 leads'],
-      ['9:36 PM', 'Final whistle. 11 prizes redeemed'],
-      ['Mon 8 AM', 'Report sent: 38 players, 27 opted in']
+      ['Setup', 'Stream link added. Embed check passes'],
+      ['Setup', 'Split window opens. Stream on top'],
+      ['Q2 4:10', 'Timeout cue fires from the game clock'],
+      ['Q2 4:09', 'Matching: 1 offer, 1 skip, 1 generic ad'],
+      ['Q2 3:52', 'Viewer claims the offer and joins the club'],
+      ['Mon 8 AM', 'Staff confirmed 21 of 58 claims. Report sent']
     ];
     var runId = 0;
     var pause = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
@@ -321,21 +329,21 @@
     });
   }
 
-  /* ---------- Trial form: composes an email, no backend ---------- */
+  /* ---------- Demo request form: composes an email, no backend ---------- */
   var form = $('#trialForm'), note = $('#formNote');
   if (form) form.noValidate = true;
   if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
     var ok = true, f = form.elements;
-    ['venue', 'city', 'email'].forEach(function (n) {
+    ['org', 'email'].forEach(function (n) {
       var bad = !f[n].value.trim() || (n === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f[n].value.trim()));
       f[n].classList.toggle('bad', bad);
       f[n].setAttribute('aria-invalid', bad ? 'true' : 'false');
       if (bad && ok) { f[n].focus(); ok = false; }
     });
-    if (!ok) { note.textContent = 'Please fill in your venue, city and a valid email.'; return; }
-    var body = 'Venue: ' + f.venue.value.trim() + '\nCity and state: ' + f.city.value.trim() + '\nEmail: ' + f.email.value.trim() + '\nScreens showing games: ' + f.screens.value + '\n\nI would like to start the 30-day free trial.';
-    window.location.href = 'mailto:eric@arenza.tv?subject=' + encodeURIComponent('Founding venue trial: ' + f.venue.value.trim()) + '&body=' + encodeURIComponent(body);
+    if (!ok) { note.textContent = 'Please fill in your organization and a valid email.'; return; }
+    var body = 'Organization: ' + f.org.value.trim() + '\nStream link: ' + (f.stream.value.trim() || 'not provided') + '\nEmail: ' + f.email.value.trim() + '\nI am a: ' + f.role.value + '\n\nI would like a demo of the split window.';
+    window.location.href = 'mailto:eric@arenza.tv?subject=' + encodeURIComponent('Split window demo: ' + f.org.value.trim()) + '&body=' + encodeURIComponent(body);
     note.textContent = 'Your email app should open with your details filled in. If it does not, write to eric@arenza.tv.';
   });
 })();
