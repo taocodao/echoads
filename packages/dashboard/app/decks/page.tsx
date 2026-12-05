@@ -1,5 +1,6 @@
 import { PdfSlideshow } from "../components/PdfSlideshow";
 import { FRICTIONLESS_SCRIPT } from "../data/frictionlessScript";
+import { INTERACTIVE_CANVAS_SCRIPT, INTERACTIVE_SPORTS_SCRIPT, RESTAURANT_LOYALTY_SCRIPT } from "../data/deckScripts";
 
 /* ── Slide data (timing comes from cues.json, not hardcoded) ── */
 
@@ -56,6 +57,7 @@ export default function DashboardHome() {
         slides={SPORTS_V1_SLIDES}
         audioSrc="/audio/arenza-sports-v1.mp3"
         cuesSrc="/audio/arenza-sports-v1-cues.json"
+        script={INTERACTIVE_CANVAS_SCRIPT}
       />
 
       {/* Deck 2: Arenza Interactive Sports Engagement */}
@@ -66,6 +68,7 @@ export default function DashboardHome() {
         slides={SPORTS_SLIDES}
         audioSrc="/audio/arenza-sports.mp3"
         cuesSrc="/audio/arenza-sports-cues.json"
+        script={INTERACTIVE_SPORTS_SCRIPT}
       />
 
       {/* Deck 3: Frictionless Restaurant Loyalty */}
@@ -76,6 +79,7 @@ export default function DashboardHome() {
         slides={LOYALTY_SLIDES}
         audioSrc="/audio/arenza-loyalty.mp3"
         cuesSrc="/audio/arenza-loyalty-cues.json"
+        script={RESTAURANT_LOYALTY_SCRIPT}
       />
 
       {/* Deck 4: Arenza FAST Blueprint */}
