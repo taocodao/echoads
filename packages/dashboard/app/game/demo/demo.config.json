@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "title": "Arenza demo: Mustang vs Owasso, 20 minutes",
+  "totalCutSec": 1200,
+  "hideUnverified": true,
+  "source": {
+    "youtubeId": "YROZAfpnvcQ",
+    "segments": [
+      { "id": "s1", "srcStart": 3969, "srcEnd": 4551, "cutStart": 0 },
+      { "id": "s2", "srcStart": 4612, "srcEnd": 5058, "cutStart": 582 },
+      { "id": "s3", "srcStart": 5121, "srcEnd": 5200, "cutStart": 1028 },
+      { "id": "s4", "srcStart": 5246, "srcEnd": 5339, "cutStart": 1107 }
+    ]
+  },
+  "assets": {
+    "baseEnvVar": "NEXT_PUBLIC_DEMO_ASSET_BASE",
+    "game": "game-20min.mp4",
+    "gamePoster": "game-poster.jpg"
+  },
+  "labels": {
+    "strip": "Simulated demo. Offers and loyalty programs are examples. No business has agreed to them.",
+    "claim": "Claim reward"
+  },
+  "ads": [
+    {
+      "id": "pick-six",
+      "brand": "Pick Six",
+      "category": "Restaurant",
+      "startCut": 30,
+      "visual": "video",
+      "allowReplay": true,
+      "spot": {
+        "file": "ads/pick-six.mp4",
+        "poster": "ads/pick-six.jpg",
+        "durationSec": 15,
+        "source": { "primary": [5058, 5073], "alternate": [9599, 9614] }
+      },
+      "headline": "Meal for two, 19.99",
+      "buttons": [
+        {
+          "type": "claim",
+          "status": "stated_in_ad",
+          "offerTitle": "Pick Six meal for two",
+          "offerDetail": "Meal for two for 19.99, as read in the ad.",
+          "code": "DEMO-PICKSIX",
+          "offerSource": "in_ad"
+        },
+        {
+          "type": "join",
+          "programName": "Pick Six Rewards (demo)",
+          "perk": "Example perk: a welcome offer on your next visit."
+        }
+      ]
+    },
+    {
+      "id": "ou-health",
+      "brand": "OU Health ER and Urgent Care",
+      "category": "Health care",
+      "startCut": 270,
+      "visual": "video",
+      "allowReplay": true,
+      "spot": {
+        "file": "ads/ou-health.mp4",
+        "poster": "ads/ou-health.jpg",
+        "durationSec": 47,
+        "source": { "primary": [5074, 5121], "alternate": [9614, 9649] }
+      },
+      "headline": "ER expertise and urgent care under one roof",
+      "buttons": [
+        {
+          "type": "link",
+          "label": "Learn more",
+          "url": "https://www.ouhealth.com/oneroof",
+          "status": "stated_in_ad"
+        },
+        {
+          "type": "save_address",
+          "placeName": "OU Health ER and Urgent Care",
+          "addressLines": [],
+          "status": "verify",
+          "note": "Two locations are named in the ad: South Oklahoma City and Yukon. Confirm the street addresses before this button is shown."
+        }
+      ]
+    },
+    {
+      "id": "bubbas-33",
+      "brand": "Bubba's 33",
+      "category": "Restaurant",
+      "startCut": 510,
+      "visual": "video",
+      "allowReplay": true,
+      "spot": {
+        "file": "ads/bubbas-33.mp4",
+        "poster": "ads/bubbas-33.jpg",
+        "durationSec": 21,
+        "source": { "primary": [5215, 5236], "alternate": [10716, 10733] }
+      },
+      "headline": "Scratch-made food for all",
+      "buttons": [
+        {
+          "type": "claim",
+          "status": "stated_in_ad",
+          "offerTitle": "Example welcome reward",
+          "offerDetail": "Placeholder reward for the demo. Bubba's 33 has not offered this.",
+          "code": "DEMO-BUBBAS",
+          "offerSource": "placeholder"
+        },
+        {
+          "type": "save_address",
+          "placeName": "Bubba's 33, Westgate Marketplace",
+          "addressLines": [],
+          "status": "verify",
+          "note": "The ad says Westgate Marketplace along Interstate 40. Confirm the street address before this button is shown."
+        },
+        {
+          "type": "join",
+          "programName": "Bubba's 33 Club (demo)",
+          "perk": "Example perk: a welcome offer on your next visit."
+        }
+      ]
+    },
+    {
+      "id": "together-we-church",
+      "brand": "Together We Church",
+      "category": "Community",
+      "startCut": 750,
+      "visual": "video",
+      "allowReplay": true,
+      "spot": {
+        "file": "ads/together-we-church.mp4",
+        "poster": "ads/together-we-church.jpg",
+        "durationSec": 15,
+        "source": { "primary": [5200, 5215], "alternate": [10280, 10312] }
+      },
+      "headline": "Four services every Sunday",
+      "buttons": [
+        {
+          "type": "save_address",
+          "placeName": "Together We Church",
+          "addressLines": [],
+          "status": "verify",
+          "note": "Confirm the street address from the ad before this button is shown."
+        },
+        {
+          "type": "calendar",
+          "label": "Add to calendar",
+          "title": "Together We Church service",
+          "rrule": "FREQ=WEEKLY;BYDAY=SU",
+          "times": ["08:00", "09:30", "11:00", "12:30"],
+          "timezone": "America/Chicago",
+          "status": "stated_in_ad"
+        }
+      ]
+    },
+    {
+      "id": "state-and-legal",
+      "brand": "State and Legal Group",
+      "category": "Professional services",
+      "startCut": 990,
+      "visual": "video",
+      "allowReplay": true,
+      "spot": {
+        "file": "ads/state-and-legal.mp4",
+        "poster": "ads/state-and-legal.jpg",
+        "durationSec": 10,
+        "source": { "primary": [5236, 5246], "alternate": [10733, 10745] }
+      },
+      "headline": "Estate planning for every season of life",
+      "buttons": [
+        { "type": "link", "label": "Visit website", "url": "", "status": "verify" },
+        { "type": "call", "label": "Call", "tel": "", "status": "verify" }
+      ]
+    }
+  ]
+}
