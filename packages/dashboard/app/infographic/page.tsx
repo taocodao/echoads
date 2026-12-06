@@ -98,6 +98,11 @@ export default function InfographicPage() {
         ))}
       </div>
 
+      {/* Note on hidden infographics */}
+      <div style={{ marginTop: "1.25rem", padding: "0.85rem 1.1rem", borderRadius: 12, border: `1px solid ${T.border}`, background: T.surface, color: T.muted, fontSize: "0.82rem", lineHeight: 1.6 }}>
+        Note: four infographics are not shown here (the 2026 DePIN Token Launch Blueprint, CMXS Verified Streaming Platform Overview, Revolutionizing Sports Advertising Blueprint and Verified Low Latency Streaming). They relate to DePIN, which we are not doing at this stage.
+      </div>
+
       <style>{`button:hover { filter: brightness(1.05); }`}</style>
     </div>
   );

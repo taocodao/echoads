@@ -77,33 +77,6 @@ const VIDEOS = [
     color: '#06b6d4',
     url: 'https://lavcma6duvpplftv.public.blob.vercel-storage.com/video/Architecting_the_Next-Gen_FAST_Stack__The_CMXS_Protocol.mp4',
   },
-  {
-    id: 'engineering-trust',
-    title: 'Engineering Trust',
-    subtitle: 'The 5-Layer Architecture of the CMXS Sports',
-    duration: 'TBD',
-    tag: 'Architecture',
-    color: '#8b5cf6',
-    url: 'https://lavcma6duvpplftv.public.blob.vercel-storage.com/video/Engineering_Trust__The_5-Layer_Architecture_of_the_CMXS_Sports_.mp4',
-  },
-  {
-    id: 'depin-blueprint',
-    title: 'The 2026 DePIN Blueprint',
-    subtitle: 'Launching a Compliant Token',
-    duration: 'TBD',
-    tag: 'Tokenomics',
-    color: '#f59e0b',
-    url: 'https://lavcma6duvpplftv.public.blob.vercel-storage.com/video/The_2026_DePIN_Blueprint__Launching_a_Compliant_Token.mp4',
-  },
-  {
-    id: '35-second-lifecycle',
-    title: 'The 35-Second Ad Lifecycle',
-    subtitle: 'Engineering Verified CPMs',
-    duration: 'TBD',
-    tag: 'Revenue',
-    color: '#10b981',
-    url: 'https://lavcma6duvpplftv.public.blob.vercel-storage.com/video/The_35-Second_Ad_Lifecycle__Engineering_Verified_CPMs.mp4',
-  },
 ];
 
 /* ── Styles ────────────────────────────────────────────────────────────────── */
@@ -434,6 +407,11 @@ export default function VideoPage() {
             </button>
           );
         })}
+      </div>
+
+      {/* Note on hidden videos */}
+      <div style={{ marginTop: '1.5rem', padding: '0.85rem 1.1rem', borderRadius: 12, border: `1px solid ${T.border}`, background: T.surface, color: T.muted, fontSize: '0.82rem', lineHeight: 1.6 }}>
+        Note: three videos are not shown here (Engineering Trust, The 2026 DePIN Blueprint and The 35-Second Ad Lifecycle). They relate to DePIN, which we are not doing at this stage.
       </div>
 
       <style>{`
