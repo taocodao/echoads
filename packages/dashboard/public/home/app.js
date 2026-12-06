@@ -278,6 +278,11 @@
       }
       for (var i = 0; i < pnodes.length; i++) {
         pnodes[i].classList.add('active');
+        if (window.__followPipe) {
+          var nr = pnodes[i].getBoundingClientRect(), hh = (nav ? nav.offsetHeight : 110) + 16;
+          if (nr.bottom > window.innerHeight - 60) window.scrollBy({ top: nr.bottom - window.innerHeight + 140, behavior: 'smooth' });
+          else if (nr.top < hh) window.scrollBy({ top: nr.top - hh - 40, behavior: 'smooth' });
+        }
         await pause(350); if (id !== runId) return;
         logLine(i);
         await pause(950); if (id !== runId) return;
@@ -289,7 +294,8 @@
         }
       }
     }
-    if (replay) replay.addEventListener('click', runPipe);
+    window.__runPipe = runPipe;
+    if (replay) replay.addEventListener('click', function () { window.__followPipe = false; runPipe(); });
     if ('IntersectionObserver' in window) {
       var pio = new IntersectionObserver(function (e) {
         if (e[0].isIntersecting) { runPipe(); pio.disconnect(); }
@@ -346,4 +352,52 @@
     window.location.href = 'mailto:eric@arenza.tv?subject=' + encodeURIComponent('Split window demo: ' + f.org.value.trim()) + '&body=' + encodeURIComponent(body);
     note.textContent = 'Your email app should open with your details filled in. If it does not, write to eric@arenza.tv.';
   });
+
+  /* ---------- Section links: active underline, tight scroll, replay ---------- */
+  (function () {
+    var links = $$('.az-sub a');
+    if (!links.length) return;
+    var navEl = $('#nav'), lock = 0, current = null;
+    function secOf(a) { var h = a.getAttribute('href'); return h === '#top' ? $('#top') : $(h); }
+    function setActive(a) {
+      current = a;
+      links.forEach(function (l) { var on = l === a; l.classList.toggle('on', on); if (on) l.setAttribute('aria-current', 'location'); else l.removeAttribute('aria-current'); });
+    }
+    function spy() {
+      if (Date.now() < lock) return;
+      var line = (navEl ? navEl.offsetHeight : 110) + 60, best = links[0];
+      links.forEach(function (a) {
+        var s = secOf(a); if (!s || a.getAttribute('href') === '#top') return;
+        if (s.getBoundingClientRect().top <= line) best = a;
+      });
+      if (window.scrollY < 200) best = links[0];
+      if (best !== current) setActive(best);
+    }
+    window.addEventListener('scroll', spy, { passive: true });
+    spy();
+    links.forEach(function (a) {
+      a.addEventListener('click', function (ev) {
+        var sec = secOf(a); if (!sec) return;
+        ev.preventDefault();
+        setActive(a); lock = Date.now() + 1200;
+        var isHome = a.getAttribute('href') === '#top';
+        var hh = navEl ? navEl.offsetHeight : 110;
+        var top = isHome ? 0 : sec.getBoundingClientRect().top + window.scrollY + (parseFloat(getComputedStyle(sec).paddingTop) || 0) - hh - 14;
+        var rv = isHome ? [] : $$('.reveal', sec);
+        rv.forEach(function (el) { el.classList.remove('in'); });
+        $$('.count', sec).forEach(function (c) { delete c.dataset.done; });
+        window.__followPipe = false;
+        window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+        try { history.replaceState(null, '', isHome ? location.pathname : a.getAttribute('href')); } catch (e) {}
+        setTimeout(function () {
+          rv.forEach(function (el, i) {
+            el.style.setProperty('--d', (i * 0.06) + 's');
+            el.classList.add('in'); runCounts(el);
+            setTimeout(function () { el.style.removeProperty('--d'); }, 1400);
+          });
+          if (a.getAttribute('href') === '#how' && window.__runPipe) { window.__followPipe = true; window.__runPipe(); }
+        }, reduce ? 0 : 650);
+      });
+    });
+  })();
 })();

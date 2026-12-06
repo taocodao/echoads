@@ -37,7 +37,8 @@
     .az-sub a { padding: .3rem .8rem; font-size: .95rem; font-weight: 500; color: #D5DBE8; text-decoration: none; white-space: nowrap; flex-shrink: 0; position: relative; }
     .az-sub a::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; transition: transform .3s; }
     .az-sub a:hover { color: #fff; }
-    .az-sub a:hover::after { transform: scaleX(1); }
+    .az-sub a:hover::after, .az-sub a.on::after { transform: scaleX(1); }
+    .az-sub a.on { color: #fff; }
     html { scroll-padding-top: 118px; }
     .hero { padding-top: 140px; padding-bottom: 12px; min-height: calc(100vh - 58px); display: flex; align-items: center; }
     .hero > .wrap { width: 100%; }
