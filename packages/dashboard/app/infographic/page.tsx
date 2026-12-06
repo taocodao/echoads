@@ -60,6 +60,9 @@ export default function InfographicPage() {
       {/* Slide Title (above the viewer) */}
       <div style={{ textAlign: "center", margin: "0 0 0.6rem", fontSize: "1.1rem", fontWeight: 700, color: T.text }}>
         {title}
+        <span style={{ marginLeft: 14, background: "rgba(0,201,177,0.15)", border: "1px solid rgba(0,201,177,0.5)", padding: "3px 14px", borderRadius: 24, fontSize: 13, fontWeight: 600, color: "#00c9b1", letterSpacing: "0.5px", verticalAlign: "middle" }}>
+          {idx + 1} <span style={{ color: T.muted, margin: "0 2px" }}>/</span> {images.length}
+        </span>
       </div>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14 }}>
@@ -81,10 +84,6 @@ export default function InfographicPage() {
           style={{ width: "100%", height: "100%", objectFit: "contain" }}
         />
 
-        {/* Counter */}
-        <div style={{ position: "absolute", bottom: 16, right: 20, background: "rgba(0,0,0,0.75)", border: "1px solid #444", padding: "5px 16px", borderRadius: 24, fontSize: 13, fontWeight: 600, color: "#fff", backdropFilter: "blur(6px)", letterSpacing: "0.5px" }}>
-          {idx + 1} <span style={{ color: "#aaa", margin: "0 2px" }}>/</span> {images.length}
-        </div>
       </div>
 
         {/* Right Arrow (outside the image) */}
