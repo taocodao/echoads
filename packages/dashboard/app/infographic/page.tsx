@@ -42,8 +42,8 @@ export default function InfographicPage() {
       .catch(console.error);
   }, []);
 
-  const prev = () => setIdx(i => (i === 0 ? images.length - 1 : i - 1));
-  const next = () => setIdx(i => (i === images.length - 1 ? 0 : i + 1));
+  const prev = () => setIdx(i => Math.max(0, i - 1));
+  const next = () => setIdx(i => Math.min(images.length - 1, i + 1));
   const title = images[idx] ? toTitle(images[idx]) : "";
 
   if (images.length === 0) {
@@ -67,8 +67,8 @@ export default function InfographicPage() {
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14 }}>
         {/* Left Arrow (outside the image) */}
-      <button onClick={prev}
-        style={{ flexShrink: 0, width: 52, height: 52, borderRadius: "50%", background: "#00c9b1", border: "1px solid #00c9b1", color: "#04211D", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
+      <button onClick={prev} aria-hidden={idx === 0} tabIndex={idx === 0 ? -1 : 0}
+        style={{ visibility: idx === 0 ? "hidden" : "visible", flexShrink: 0, width: 52, height: 52, borderRadius: "50%", background: "#00c9b1", border: "1px solid #00c9b1", color: "#04211D", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
         onMouseOver={e => { e.currentTarget.style.background = "#19e6cc"; e.currentTarget.style.borderColor = "#19e6cc"; }}
         onMouseOut={e => { e.currentTarget.style.background = "#00c9b1"; e.currentTarget.style.borderColor = "#00c9b1"; }}>
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -87,8 +87,8 @@ export default function InfographicPage() {
       </div>
 
         {/* Right Arrow (outside the image) */}
-        <button onClick={next}
-          style={{ flexShrink: 0, width: 52, height: 52, borderRadius: "50%", background: "#00c9b1", border: "1px solid #00c9b1", color: "#04211D", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
+        <button onClick={next} aria-hidden={idx === images.length - 1} tabIndex={idx === images.length - 1 ? -1 : 0}
+          style={{ visibility: idx === images.length - 1 ? "hidden" : "visible", flexShrink: 0, width: 52, height: 52, borderRadius: "50%", background: "#00c9b1", border: "1px solid #00c9b1", color: "#04211D", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
           onMouseOver={e => { e.currentTarget.style.background = "#19e6cc"; e.currentTarget.style.borderColor = "#19e6cc"; }}
           onMouseOut={e => { e.currentTarget.style.background = "#00c9b1"; e.currentTarget.style.borderColor = "#00c9b1"; }}>
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
