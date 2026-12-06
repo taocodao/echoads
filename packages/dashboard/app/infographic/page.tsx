@@ -62,8 +62,17 @@ export default function InfographicPage() {
         {title}
       </div>
 
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14 }}>
+        {/* Left Arrow (outside the image) */}
+      <button onClick={prev}
+        style={{ flexShrink: 0, width: 52, height: 52, borderRadius: "50%", background: "#00c9b1", border: "1px solid #00c9b1", color: "#04211D", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
+        onMouseOver={e => { e.currentTarget.style.background = "#19e6cc"; e.currentTarget.style.borderColor = "#19e6cc"; }}
+        onMouseOut={e => { e.currentTarget.style.background = "#00c9b1"; e.currentTarget.style.borderColor = "#00c9b1"; }}>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+
       {/* Main Viewer */}
-      <div style={{ position: "relative", height: "calc(100vh - 290px)", minHeight: 260, maxWidth: "100%", margin: "0 auto", background: "#000", borderRadius: 18, overflow: "hidden", aspectRatio: "16/9", display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${T.border}`, boxShadow: "0 8px 40px rgba(0,0,0,0.5)" }}>
+      <div style={{ position: "relative", height: "calc(100vh - 290px)", minHeight: 260, maxWidth: "calc(100% - 130px)", flex: "0 1 auto", background: "#000", borderRadius: 18, overflow: "hidden", aspectRatio: "16/9", display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${T.border}`, boxShadow: "0 8px 40px rgba(0,0,0,0.5)" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           key={idx}
@@ -72,26 +81,19 @@ export default function InfographicPage() {
           style={{ width: "100%", height: "100%", objectFit: "contain" }}
         />
 
-        {/* Left Arrow */}
-        <button onClick={prev}
-          style={{ position: "absolute", left: 20, top: "50%", transform: "translateY(-50%)", width: 52, height: 52, borderRadius: "50%", background: "rgba(0,0,0,0.75)", border: "1px solid #444", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(8px)", transition: "all 0.2s" }}
-          onMouseOver={e => { e.currentTarget.style.background = "#00c9b1"; e.currentTarget.style.borderColor = "#00c9b1"; e.currentTarget.style.color = "#000"; }}
-          onMouseOut={e => { e.currentTarget.style.background = "rgba(0,0,0,0.75)"; e.currentTarget.style.borderColor = "#444"; e.currentTarget.style.color = "#fff"; }}>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-        </button>
-
-        {/* Right Arrow */}
-        <button onClick={next}
-          style={{ position: "absolute", right: 20, top: "50%", transform: "translateY(-50%)", width: 52, height: 52, borderRadius: "50%", background: "rgba(0,0,0,0.75)", border: "1px solid #444", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(8px)", transition: "all 0.2s" }}
-          onMouseOver={e => { e.currentTarget.style.background = "#00c9b1"; e.currentTarget.style.borderColor = "#00c9b1"; e.currentTarget.style.color = "#000"; }}
-          onMouseOut={e => { e.currentTarget.style.background = "rgba(0,0,0,0.75)"; e.currentTarget.style.borderColor = "#444"; e.currentTarget.style.color = "#fff"; }}>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-        </button>
-
         {/* Counter */}
         <div style={{ position: "absolute", bottom: 16, right: 20, background: "rgba(0,0,0,0.75)", border: "1px solid #444", padding: "5px 16px", borderRadius: 24, fontSize: 13, fontWeight: 600, color: "#fff", backdropFilter: "blur(6px)", letterSpacing: "0.5px" }}>
           {idx + 1} <span style={{ color: "#aaa", margin: "0 2px" }}>/</span> {images.length}
         </div>
+      </div>
+
+        {/* Right Arrow (outside the image) */}
+        <button onClick={next}
+          style={{ flexShrink: 0, width: 52, height: 52, borderRadius: "50%", background: "#00c9b1", border: "1px solid #00c9b1", color: "#04211D", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
+          onMouseOver={e => { e.currentTarget.style.background = "#19e6cc"; e.currentTarget.style.borderColor = "#19e6cc"; }}
+          onMouseOut={e => { e.currentTarget.style.background = "#00c9b1"; e.currentTarget.style.borderColor = "#00c9b1"; }}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
 
       {/* Thumbnail Strip */}
