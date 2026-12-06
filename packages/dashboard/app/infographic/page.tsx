@@ -9,6 +9,9 @@ const T = {
   muted: "#8892b0",
 };
 
+/* Internal note: four infographics are hidden on purpose because they relate to DePIN,
+   which we are not doing at this stage. The files remain in public/InfoGraphs and the
+   hidden list is HIDDEN in app/api/infographs/route.ts. Remove a name there to bring one back. */
 export default function InfographicPage() {
   const [images, setImages] = useState<string[]>([]);
   const [idx, setIdx] = useState(0);
@@ -35,14 +38,9 @@ export default function InfographicPage() {
   return (
     <div style={{ maxWidth: 1300, margin: "0 auto", padding: "1rem 0 4rem" }}>
 
-      {/* Header */}
-      <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
-        <h1 style={{ margin: 0, fontSize: "1.6rem", fontWeight: 800, color: "#00c9b1", letterSpacing: "-0.4px" }}>
-          🖼️ Platform Blueprint & Strategy
-        </h1>
-        <p style={{ color: T.muted, fontSize: "0.88rem", margin: "0.4rem 0 0" }}>
-          Explore the architecture and market strategy behind the Arenza platform.
-        </p>
+      {/* Slide Title (above the viewer) */}
+      <div style={{ textAlign: "center", margin: "0.25rem 0 0.9rem", fontSize: "1.15rem", fontWeight: 700, color: T.text }}>
+        {title}
       </div>
 
       {/* Main Viewer */}
@@ -77,11 +75,6 @@ export default function InfographicPage() {
         </div>
       </div>
 
-      {/* Slide Title */}
-      <div style={{ textAlign: "center", marginTop: "1.1rem", fontSize: "1.05rem", fontWeight: 600, color: T.text }}>
-        {title}
-      </div>
-
       {/* Thumbnail Strip */}
       <div style={{ display: "flex", gap: 10, overflowX: "auto", padding: "1.25rem 0 0.5rem", marginTop: "0.5rem", scrollbarWidth: "thin", scrollbarColor: "#333 transparent" }}>
         {images.map((g, i) => (
@@ -96,11 +89,6 @@ export default function InfographicPage() {
             <img src={`/InfoGraphs/${g}`} alt={`Slide ${i + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           </button>
         ))}
-      </div>
-
-      {/* Note on hidden infographics */}
-      <div style={{ marginTop: "1.25rem", padding: "0.85rem 1.1rem", borderRadius: 12, border: `1px solid ${T.border}`, background: T.surface, color: T.muted, fontSize: "0.82rem", lineHeight: 1.6 }}>
-        Note: four infographics are not shown here (the 2026 DePIN Token Launch Blueprint, CMXS Verified Streaming Platform Overview, Revolutionizing Sports Advertising Blueprint and Verified Low Latency Streaming). They relate to DePIN, which we are not doing at this stage.
       </div>
 
       <style>{`button:hover { filter: brightness(1.05); }`}</style>

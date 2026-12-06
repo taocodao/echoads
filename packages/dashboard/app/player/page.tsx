@@ -21,6 +21,13 @@ const INFOGRAPHS = [
   "The_Live_Commerce_Revolution.jpg",
 ];
 
+/* Internal note: three videos were removed from this list because they relate to DePIN,
+   which we are not doing at this stage. Their details (add back to VIDEOS to restore):
+   - id 'engineering-trust', "Engineering Trust", Engineering_Trust__The_5-Layer_Architecture_of_the_CMXS_Sports_.mp4
+   - id 'depin-blueprint', "The 2026 DePIN Blueprint", The_2026_DePIN_Blueprint__Launching_a_Compliant_Token.mp4
+   - id '35-second-lifecycle', "The 35-Second Ad Lifecycle", The_35-Second_Ad_Lifecycle__Engineering_Verified_CPMs.mp4
+   (all under https://lavcma6duvpplftv.public.blob.vercel-storage.com/video/) */
+
 /* ── Video catalog ────────────────────────────────────────────────────────── */
 const VIDEOS = [
   {
@@ -407,11 +414,6 @@ export default function VideoPage() {
             </button>
           );
         })}
-      </div>
-
-      {/* Note on hidden videos */}
-      <div style={{ marginTop: '1.5rem', padding: '0.85rem 1.1rem', borderRadius: 12, border: `1px solid ${T.border}`, background: T.surface, color: T.muted, fontSize: '0.82rem', lineHeight: 1.6 }}>
-        Note: three videos are not shown here (Engineering Trust, The 2026 DePIN Blueprint and The 35-Second Ad Lifecycle). They relate to DePIN, which we are not doing at this stage.
       </div>
 
       <style>{`
