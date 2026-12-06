@@ -12,6 +12,25 @@ const T = {
 /* Internal note: four infographics are hidden on purpose because they relate to DePIN,
    which we are not doing at this stage. The files remain in public/InfoGraphs and the
    hidden list is HIDDEN in app/api/infographs/route.ts. Remove a name there to bring one back. */
+const SMALL = new Set(["a", "an", "and", "as", "at", "but", "by", "for", "in", "of", "on", "or", "the", "to", "via", "vs"]);
+const KEEP_UPPER = new Set(["qr", "fast", "pos", "cmxs", "ai"]);
+const EXTRA: Record<string, string> = { "QR-Powered_Restaurant_Engagement_Infographic.jpg": "QR-Powered Restaurant Engagement" };
+
+/* Turn a file name into a proper title: no extension, spaces, title case, no "Infographic" suffix */
+function toTitle(file: string): string {
+  if (EXTRA[file]) return EXTRA[file];
+  const base = file.replace(/\.(jpe?g|png|webp)$/i, "").replace(/\s*\(\d+\)$/, "").replace(/_/g, " ").replace(/\s+Infographic$/i, "").trim();
+  return base
+    .split(/\s+/)
+    .map((w, i) => {
+      const lw = w.toLowerCase();
+      if (KEEP_UPPER.has(lw)) return lw.toUpperCase();
+      if (i > 0 && SMALL.has(lw)) return lw;
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    })
+    .join(" ");
+}
+
 export default function InfographicPage() {
   const [images, setImages] = useState<string[]>([]);
   const [idx, setIdx] = useState(0);
@@ -25,7 +44,7 @@ export default function InfographicPage() {
 
   const prev = () => setIdx(i => (i === 0 ? images.length - 1 : i - 1));
   const next = () => setIdx(i => (i === images.length - 1 ? 0 : i + 1));
-  const title = images[idx]?.replace(/_/g, " ").replace(/\.jpe?g$/i, "") ?? "";
+  const title = images[idx] ? toTitle(images[idx]) : "";
 
   if (images.length === 0) {
     return (
@@ -36,15 +55,15 @@ export default function InfographicPage() {
   }
 
   return (
-    <div style={{ maxWidth: 1300, margin: "0 auto", padding: "1rem 0 4rem" }}>
+    <div style={{ maxWidth: 1300, margin: "0 auto", padding: "0.25rem 0 0" }}>
 
       {/* Slide Title (above the viewer) */}
-      <div style={{ textAlign: "center", margin: "0.25rem 0 0.9rem", fontSize: "1.15rem", fontWeight: 700, color: T.text }}>
+      <div style={{ textAlign: "center", margin: "0 0 0.6rem", fontSize: "1.1rem", fontWeight: 700, color: T.text }}>
         {title}
       </div>
 
       {/* Main Viewer */}
-      <div style={{ position: "relative", width: "100%", background: "#000", borderRadius: 18, overflow: "hidden", aspectRatio: "16/9", display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${T.border}`, boxShadow: "0 8px 40px rgba(0,0,0,0.5)" }}>
+      <div style={{ position: "relative", height: "calc(100vh - 290px)", minHeight: 260, maxWidth: "100%", margin: "0 auto", background: "#000", borderRadius: 18, overflow: "hidden", aspectRatio: "16/9", display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${T.border}`, boxShadow: "0 8px 40px rgba(0,0,0,0.5)" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           key={idx}
@@ -76,7 +95,7 @@ export default function InfographicPage() {
       </div>
 
       {/* Thumbnail Strip */}
-      <div style={{ display: "flex", gap: 10, overflowX: "auto", padding: "1.25rem 0 0.5rem", marginTop: "0.5rem", scrollbarWidth: "thin", scrollbarColor: "#333 transparent" }}>
+      <div style={{ display: "flex", gap: 10, overflowX: "auto", padding: "0.7rem 0 0.4rem", marginTop: "0", scrollbarWidth: "thin", scrollbarColor: "#333 transparent" }}>
         {images.map((g, i) => (
           <button
             key={g}

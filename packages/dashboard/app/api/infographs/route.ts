@@ -8,6 +8,7 @@ const HIDDEN = new Set([
   'CMXS_Verified_Streaming_Platform_Overview.jpg',
   'Revolutionizing_Sports_Advertising_Blueprint.jpg',
   'Verified_Low_Latency_Streaming_Infographic.jpg',
+  'Live_Engagement_Market_Trends_Infographic (1).jpg', // exact duplicate of the file without (1)
 ]);
 
 export async function GET() {
