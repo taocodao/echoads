@@ -44,7 +44,8 @@ export default function GamePage() {
   const [mlPicks, setMlPicks] = useState<Record<number,'more'|'less'>>({});
   const [mlSubmitted, setMlSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
+  const [isMuted, setIsMuted] = useState(false);
+  const userMutedRef = useRef(false);
   const [currentAdBreak, setCurrentAdBreak] = useState<AdCreative | null>(null);
   const [adProgress, setAdProgress] = useState(0);
   const [podToast, setPodToast] = useState<{brand: string; cpm: number; txHash: string} | null>(null);
@@ -163,6 +164,7 @@ export default function GamePage() {
     v.playsInline = true;
 
     const tryUnmute = () => {
+      if (userMutedRef.current) return;
       v.muted = false;
       v.volume = 1.0;
     };
@@ -176,8 +178,7 @@ export default function GamePage() {
         .catch(() => {
           // Autoplay blocked — wait for any user interaction
           const onInteract = () => {
-            v.muted = false;
-            v.volume = 1.0;
+            if (!userMutedRef.current) { v.muted = false; v.volume = 1.0; }
             v.play().catch(() => {});
             document.removeEventListener('click', onInteract);
             document.removeEventListener('touchstart', onInteract);
@@ -196,7 +197,7 @@ export default function GamePage() {
     // Watchdog: re-check every 2s in case the video paused
     const id = setInterval(() => {
       if (v.paused) { v.play().catch(() => {}); }
-      if (v.muted) { v.muted = false; v.volume = 1.0; }
+      if (v.muted && !userMutedRef.current) { v.muted = false; v.volume = 1.0; }
     }, 2000);
 
     return () => {
@@ -206,12 +207,12 @@ export default function GamePage() {
     };
   }, []);
 
-  const handleUnmute = () => {
+  const toggleMute = () => {
     const v = videoRef.current;
-    if (v) { v.muted = false; v.volume = 1.0; }
-    const av = adVideoRef.current;
-    if (av) { av.muted = false; av.volume = 1.0; }
-    setIsMuted(false);
+    const next = !userMutedRef.current;
+    userMutedRef.current = next;
+    if (v) { v.muted = next; if (!next) v.volume = 1.0; }
+    setIsMuted(next);
   };
 
 
@@ -421,7 +422,7 @@ export default function GamePage() {
       <div
         onClick={() => {
           if (videoRef.current) {
-            videoRef.current.muted = false;
+            videoRef.current.muted = userMutedRef.current;
             videoRef.current.volume = 1.0;
             videoRef.current.play().catch(()=>{});
           }
@@ -462,6 +463,16 @@ export default function GamePage() {
         {g.flyPoints && (
           <div style={{ position: 'absolute', top: '40%', left: '50%', transform: 'translateX(-50%)', fontFamily: 'Bebas Neue, sans-serif', fontSize: 32, color: T.gold, textShadow: `0 0 16px ${T.gold}`, animation: 'flyUp 1.5s ease forwards', pointerEvents: 'none', zIndex: 99 }}>{g.flyPoints}</div>
         )}
+
+        {/* Mute / unmute toggle */}
+        <button onClick={toggleMute} aria-label={isMuted ? 'Unmute video' : 'Mute video'} aria-pressed={isMuted} style={{ position: 'absolute', bottom: 10, right: 50, width: 32, height: 32, borderRadius: '50%', background: 'rgba(0,0,0,0.6)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 36 }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+            {isMuted
+              ? (<><line x1="23" y1="9" x2="17" y2="15" /><line x1="17" y1="9" x2="23" y2="15" /></>)
+              : (<><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M19 5a10 10 0 0 1 0 14" /></>)}
+          </svg>
+        </button>
 
         {/* Fullscreen toggle */}
         <button onClick={toggleFullscreen} style={{ position: 'absolute', bottom: 10, right: 10, width: 32, height: 32, borderRadius: '50%', background: 'rgba(0,0,0,0.6)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 36 }}>
