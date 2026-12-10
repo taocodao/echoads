@@ -102,7 +102,7 @@ function computeAffinities(s: SessionSignals): Record<string, number> {
   if (s.adsWatched > 0)
     a['Live Sports']     = Math.min(1, 0.4 + s.adsWatched * 0.1);
   if (s.bettingOverlayTaps > 0)
-    a['Betting']         = Math.min(1, s.bettingOverlayTaps * 0.15);
+    a['Predictions']       = Math.min(1, s.bettingOverlayTaps * 0.15);
   return a;
 }
 

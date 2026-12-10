@@ -37,7 +37,7 @@ export function CommentaryOverlay({ moment, visible }: Props) {
       }}>
         <div style={{ width: 6, height: 6, borderRadius: '50%', background: moment.meta.color, boxShadow: `0 0 6px ${moment.meta.color}` }} />
         <span style={{ fontSize: 9, fontWeight: 700, color: moment.meta.color, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-          {moment.meta.label} · {moment.meta.multiplier}× CPM
+          {moment.meta.label} · {moment.meta.multiplier}× boost
         </span>
       </div>
       {/* Commentary text */}

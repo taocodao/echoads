@@ -66,7 +66,7 @@ export function AudienceTierBadge({ profile, hidden }: Props) {
           {profile.tierMeta.label}
         </span>
         <span style={{ fontSize: 7, color: profile.tierMeta.color, fontWeight: 600 }}>
-          ~${profile.currentCPM} CPM
+          {Math.round(profile.engagementScore)}% match
         </span>
       </div>
       {/* Engagement bar */}

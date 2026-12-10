@@ -112,7 +112,7 @@ export const PREDICTIONS: Prediction[] = [
     durationSec: 25,
     appearsAt: 150,
     correctIndex: 1,
-    sponsor: 'DraftKings',
+    sponsor: 'Pepsi',
   },
   {
     id: 'p4',
@@ -132,7 +132,7 @@ export const PREDICTIONS: Prediction[] = [
 const AD_AJWARD: AdCreative = {
   id: 'ad-ajward', brand: 'AJ.Ward', tagline: 'Fine dining, unforgettable moments', emoji: '🍽️', cpm: 45,
   targetSegment: 'Foodies · Local Diners 25–54',
-  whyChosen: ['Fine dining affinity', 'Local geo-match', 'Won OpenRTB at $45 CPM'],
+  whyChosen: ['Fine dining affinity', 'Local geo-match', 'Local match'],
   color: '#1a1a2e', durationSec: 31,
   videoUrl: 'https://lavcma6duvpplftv.public.blob.vercel-storage.com/AJ.WARD.mp4',
   websiteUrl: 'https://www.ajrestaurant.co.uk/',
@@ -144,7 +144,7 @@ const AD_AJWARD: AdCreative = {
 const AD_BONSAI: AdCreative = {
   id: 'ad-bonsai', brand: 'Bonsai Cafe', tagline: 'Where food meets art', emoji: '🍜', cpm: 38,
   targetSegment: 'Health-Conscious · Cafe Culture 18–44',
-  whyChosen: ['Cafe culture match', 'Asian cuisine affinity signal', 'Won at $38 CPM'],
+  whyChosen: ['Cafe culture match', 'Asian cuisine affinity signal', 'Local match'],
   color: '#2d6a4f', durationSec: 34,
   videoUrl: 'https://lavcma6duvpplftv.public.blob.vercel-storage.com/Bonsai%20Cafe.mp4',
   websiteUrl: 'https://thedojonorwich.co.uk/bonsai-cafe/',
@@ -156,7 +156,7 @@ const AD_BONSAI: AdCreative = {
 const AD_ROCCOS_1: AdCreative = {
   id: 'ad-roccos-1', brand: "Rocco's Bar & Restaurant", tagline: 'Live it up at Rocco\'s', emoji: '🍸', cpm: 42,
   targetSegment: 'Nightlife & Dining · 21–45',
-  whyChosen: ['Sports bar affinity', 'Game-day dining context', 'Won at $42 CPM'],
+  whyChosen: ['Sports bar affinity', 'Game-day dining context', 'Local match'],
   color: '#e63946', durationSec: 31,
   videoUrl: 'https://lavcma6duvpplftv.public.blob.vercel-storage.com/ROCCOS%20BAR%20%26%20RESTURANT%201.mp4',
   websiteUrl: 'http://www.roccos.com',
@@ -168,7 +168,7 @@ const AD_ROCCOS_1: AdCreative = {
 const AD_ROCCOS_2: AdCreative = {
   id: 'ad-roccos-2', brand: "Rocco's Bar & Restaurant", tagline: 'Great food, great times', emoji: '🍕', cpm: 42,
   targetSegment: 'Nightlife & Dining · 21–45',
-  whyChosen: ['Sports bar affinity', 'Return viewer creative rotation', 'Won at $42 CPM'],
+  whyChosen: ['Sports bar affinity', 'Return viewer creative rotation', 'Local match'],
   color: '#c1121f', durationSec: 34,
   videoUrl: 'https://lavcma6duvpplftv.public.blob.vercel-storage.com/ROCCOS%20BAR%20%26%20RESTURANT%202.mp4',
   websiteUrl: 'http://www.roccos.com',
@@ -180,7 +180,7 @@ const AD_ROCCOS_2: AdCreative = {
 const AD_ROOFTOP_1: AdCreative = {
   id: 'ad-rooftop-1', brand: 'Rooftop Gardens', tagline: 'Elevated dining, stunning views', emoji: '🌿', cpm: 52,
   targetSegment: 'Premium Diners · Date Night 25–54',
-  whyChosen: ['Premium viewer match', 'Rooftop/experience affinity', 'Won at $52 CPM'],
+  whyChosen: ['Premium viewer match', 'Rooftop/experience affinity', 'Local match'],
   color: '#588157', durationSec: 17,
   videoUrl: 'https://lavcma6duvpplftv.public.blob.vercel-storage.com/Rooftop%20Gardens%202.mp4',
   websiteUrl: 'https://rooftopgardens.co.uk/',
@@ -192,7 +192,7 @@ const AD_ROOFTOP_1: AdCreative = {
 const AD_ROOFTOP_2: AdCreative = {
   id: 'ad-rooftop-2', brand: 'Rooftop Gardens', tagline: 'Drinks with a view', emoji: '🍹', cpm: 52,
   targetSegment: 'Premium Diners · Date Night 25–54',
-  whyChosen: ['Premium viewer match', 'Creative rotation — second exposure', 'Won at $52 CPM'],
+  whyChosen: ['Premium viewer match', 'Creative rotation — second exposure', 'Local match'],
   color: '#3a5a40', durationSec: 34,
   videoUrl: 'https://lavcma6duvpplftv.public.blob.vercel-storage.com/Rooftop%20Gardens%203.mp4',
   websiteUrl: 'https://rooftopgardens.co.uk/',
@@ -204,7 +204,7 @@ const AD_ROOFTOP_2: AdCreative = {
 const AD_OLDRAM: AdCreative = {
   id: 'ad-oldram', brand: 'Old Ram Coaching Inn', tagline: 'History, charm & great ales', emoji: '🍺', cpm: 35,
   targetSegment: 'Pub & Inn Lovers · All Ages',
-  whyChosen: ['Traditional pub affinity', 'Local heritage match', 'Won at $35 CPM'],
+  whyChosen: ['Traditional pub affinity', 'Local heritage match', 'Local match'],
   color: '#7c5c3e', durationSec: 29,
   videoUrl: 'https://lavcma6duvpplftv.public.blob.vercel-storage.com/Old%20Ram%20Coaching%20Inn%20.mp4',
   websiteUrl: 'https://theoldramfreehouse.com/',
@@ -274,17 +274,17 @@ export const BINGO_CELLS = [
 
 export const CHAT_MESSAGES: ChatMessage[] = [
   { at: 0,  user: 'EaglesFan23',   avatar: '🦅', text: "Let's gooo Eagles!! 🔥🔥🔥", type: 'fan' },
-  { at: 3,  user: 'SportsBetKing', avatar: '🎯', text: 'Picked PASS — feels right', type: 'fan' },
+  { at: 3,  user: 'SportsFanKing', avatar: '🎯', text: 'Picked PASS — feels right', type: 'fan' },
   { at: 9,  user: 'ChiTownBear',   avatar: '🐻', text: 'Bears D needs to step up fr', type: 'fan' },
   { at: 15, user: 'NFLNerd42',     avatar: '🏈', text: 'That first down conversion was clutch', type: 'fan' },
   { at: 23, user: 'EaglesFan23',   avatar: '🦅', text: 'YESSS TOUCHDOWN!!! 🎉🎉🎉', type: 'fan' },
   { at: 24, user: 'ArenzaGame',    avatar: '⚡', text: '🏆 EaglesFan23 predicted correctly! +75 pts', type: 'system' },
   { at: 31, user: 'RefWatch',      avatar: '🚩', text: 'Another holding call lmao', type: 'fan' },
-  { at: 38, user: 'SportsBetKing', avatar: '🎯', text: 'DraftKings line is moving fast on this game', type: 'fan' },
+  { at: 38, user: 'SportsFanKing', avatar: '🎯', text: 'This game is wild', type: 'fan' },
   { at: 43, user: 'ChiTownBear',   avatar: '🐻', text: 'Come on Bears O-line 😤', type: 'fan' },
   { at: 51, user: 'NFLNerd42',     avatar: '🏈', text: 'INTERCEPTION! Game might be over 💀', type: 'fan' },
   { at: 61, user: 'ChiTownBear',   avatar: '🐻', text: 'At least we got 3. Build on it', type: 'fan' },
   { at: 69, user: 'EaglesFan23',   avatar: '🦅', text: "That timeout won't save them lol", type: 'fan' },
-  { at: 76, user: 'ArenzaGame',    avatar: '⚡', text: '🏆 BINGO ACHIEVED — SportsBetKing +500 pts!', type: 'system' },
-  { at: 77, user: 'SportsBetKing', avatar: '🎯', text: 'BINGO!! Cashing out 🔥', type: 'fan' },
+  { at: 76, user: 'ArenzaGame',    avatar: '⚡', text: '🏆 BINGO ACHIEVED — SportsFanKing +500 pts!', type: 'system' },
+  { at: 77, user: 'SportsFanKing', avatar: '🎯', text: 'BINGO!! Here we go 🔥', type: 'fan' },
 ];

@@ -531,7 +531,7 @@ export default function GamePage() {
                 Sponsored Ad
               </span>
               <span style={{ marginLeft: 'auto', fontSize: 9, color: T.muted }}>
-                ${currentAdBreak.cpm} CPM · {currentAdBreak.durationSec}s
+                Local sponsor · {currentAdBreak.durationSec}s
               </span>
             </div>
 
@@ -561,9 +561,9 @@ export default function GamePage() {
                   animation: 'fadeIn 0.3s ease',
                 }}>
                   <div style={{ fontSize: 36, marginBottom: 8 }}>✅</div>
-                  <div style={{ fontSize: 14, fontWeight: 800, color: '#22c55e', marginBottom: 6 }}>Proof-of-Delivery Verified</div>
-                  <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', marginBottom: 4 }}>{podToast.brand} · ${podToast.cpm} CPM</div>
-                  <div style={{ fontSize: 9, fontFamily: 'JetBrains Mono, monospace', color: '#00c9b1', letterSpacing: '0.05em' }}>{podToast.txHash}</div>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: '#22c55e', marginBottom: 6 }}>Ad Delivered</div>
+                  <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', marginBottom: 4 }}>{podToast.brand}</div>
+                  <div style={{ fontSize: 9, fontFamily: 'JetBrains Mono, monospace', color: '#00c9b1', letterSpacing: '0.05em' }}>Receipt {podToast.txHash.slice(2, 10).toUpperCase()}</div>
                   <div style={{ marginTop: 10, fontSize: 9, color: T.muted }}>+10 Arenza Points earned</div>
                 </div>
               )}
@@ -841,7 +841,7 @@ function PredictionCard({ pred, timer, userPick, resolved, onPick }: {
               transition: 'all 0.15s',
             }}>
               {opt.emoji} {opt.label}<br />
-              <span style={{ fontSize: 11, fontWeight: 400 }}>{opt.odds}</span>
+              <span style={{ fontSize: 11, fontWeight: 400 }}></span>
             </button>
           );
         })}
@@ -1146,7 +1146,7 @@ function AdsHistoryTab({ adHistory, adsServed, revenue, currentMoment }: {
   const momentAdjustedRevenue = adHistory.reduce((sum, e) => sum + (e.ad.cpm * (e.momentMultiplier ?? 1.0)) / 1000, 0);
   return (
     <div style={{ height:'100%', overflowY:'auto', padding:'8px 12px', display:'flex', flexDirection:'column', gap:8 }}>
-      <div style={{ fontSize:11, fontWeight:700, color:T.orange, textTransform:'uppercase', letterSpacing:'.08em' }}>📺 Ad Delivery · PoD · Context</div>
+      <div style={{ fontSize:11, fontWeight:700, color:T.orange, textTransform:'uppercase', letterSpacing:'.08em' }}>📺 Sponsor Breaks · Delivery Log</div>
 
       {/* Active moment banner */}
       <div style={{ padding:'8px 10px', background:`${currentMoment.meta.color}18`, border:`1px solid ${currentMoment.meta.color}44`, borderRadius:10, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
@@ -1157,7 +1157,7 @@ function AdsHistoryTab({ adHistory, adsServed, revenue, currentMoment }: {
         </div>
         <div style={{ textAlign:'center' }}>
           <div style={{ fontFamily:'JetBrains Mono,monospace', fontSize:22, fontWeight:800, color:currentMoment.meta.color }}>{currentMoment.meta.multiplier}×</div>
-          <div style={{ fontSize:9, color:T.muted }}>CPM Multiplier</div>
+          <div style={{ fontSize:9, color:T.muted }}>Game Moment Boost</div>
         </div>
       </div>
 
@@ -1165,8 +1165,8 @@ function AdsHistoryTab({ adHistory, adsServed, revenue, currentMoment }: {
       <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:6, textAlign:'center', padding:10, background:T.surface2, border:`1px solid ${T.border}`, borderRadius:10 }}>
         {[
           ['Ads', String(adsServed), T.orange],
-          ['Base Rev', `$${revenue.toFixed(3)}`, T.green],
-          ['Adj Rev', `$${momentAdjustedRevenue.toFixed(3)}`, T.teal],
+          ['Delivered', String(adHistory.length), T.green],
+          ['Boosted', String(adHistory.filter(e => (e.momentMultiplier ?? 1) > 1).length), T.teal],
         ].map(([l,v,c]) => (
           <div key={l as string}>
             <div style={{ fontFamily:'JetBrains Mono,monospace', fontSize:14, fontWeight:700, color:c as string }}>{v}</div>
@@ -1189,7 +1189,7 @@ function AdsHistoryTab({ adHistory, adsServed, revenue, currentMoment }: {
               <span style={{ fontSize:18 }}>{entry.ad.emoji}</span>
               <div style={{ flex:1 }}>
                 <div style={{ fontSize:12, fontWeight:700, color:T.text }}>{entry.ad.brand}</div>
-                <div style={{ fontSize:10, color:entry.ad.color }}>${entry.ad.cpm} CPM base</div>
+                <div style={{ fontSize:10, color:entry.ad.color }}>Local sponsor</div>
               </div>
               {entry.momentCode && (
                 <div style={{ textAlign:'right' }}>
@@ -1200,11 +1200,11 @@ function AdsHistoryTab({ adHistory, adsServed, revenue, currentMoment }: {
               <span style={{ fontSize:10, color:T.green, fontWeight:700 }}>✅</span>
             </div>
             <div style={{ display:'flex', justifyContent:'space-between', marginBottom:3 }}>
-              <span style={{ fontSize:9, color:T.muted }}>IVT Score</span>
-              <span style={{ fontSize:9, fontWeight:700, color:T.green }}>0.03 ✅ Clean</span>
+              <span style={{ fontSize:9, color:T.muted }}>Quality check</span>
+              <span style={{ fontSize:9, fontWeight:700, color:T.green }}>✅ Viewed</span>
             </div>
             <div style={{ fontSize:9, color:T.muted, fontFamily:'JetBrains Mono,monospace', wordBreak:'break-all' }}>
-              PoD: {entry.txHash}
+              Receipt {entry.txHash.slice(2, 10).toUpperCase()}
             </div>
           </div>
         ))
@@ -1233,9 +1233,9 @@ function ProfileTab({ profile }: { profile: ViewerProfile }) {
           <div style={{ fontSize:9, color:T.muted, marginTop:2 }}>{profile.tierMeta.description}</div>
         </div>
         <div style={{ textAlign:'center' }}>
-          <div style={{ fontSize:9, color:T.muted, marginBottom:2 }}>Live CPM</div>
-          <div style={{ fontFamily:'JetBrains Mono,monospace', fontSize:26, fontWeight:900, color:T.gold }}>${profile.currentCPM}</div>
-          <div style={{ fontSize:9, color:T.muted }}>${profile.tierMeta.cpmMin}–${profile.tierMeta.cpmMax} range</div>
+          <div style={{ fontSize:9, color:T.muted, marginBottom:2 }}>Offer Match</div>
+          <div style={{ fontFamily:'JetBrains Mono,monospace', fontSize:26, fontWeight:900, color:T.gold }}>{Math.round(profile.engagementScore)}%</div>
+          <div style={{ fontSize:9, color:T.muted }}>based on your activity</div>
         </div>
       </div>
 

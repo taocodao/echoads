@@ -190,7 +190,7 @@ export function useGameEngine() {
             type: 'ad',
             text: `${ad.brand} — "${ad.tagline}"`,
             emoji: ad.emoji,
-            detail: `$${ad.cpm} CPM · ${ad.targetSegment} · PoD ✅`,
+            detail: `${ad.targetSegment} · Delivered ✅`,
           });
         }
       });

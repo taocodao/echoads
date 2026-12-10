@@ -24,7 +24,7 @@ interface LeaderboardEntry {
 // Fictional demo leaderboard data
 const WEEKLY_BOARD: LeaderboardEntry[] = [
   { rank: 1, username: 'EaglesFan23',   avatar: '🦅', points: 4850, tier: 'T1' },
-  { rank: 2, username: 'SportsBetKing', avatar: '🎯', points: 4120, tier: 'T1' },
+  { rank: 2, username: 'SportsFanKing', avatar: '🎯', points: 4120, tier: 'T1' },
   { rank: 3, username: 'NFLNerd42',     avatar: '🏈', points: 3670, tier: 'T2' },
   { rank: 4, username: 'ChiTownBear',   avatar: '🐻', points: 3240, tier: 'T2' },
   { rank: 5, username: 'You',           avatar: '👤', points: 0,    tier: 'T12', isMe: true },
@@ -39,7 +39,7 @@ const NEIGHBORHOOD_BOARD: LeaderboardEntry[] = [
   { rank: 1, username: 'AtlanticMike',  avatar: '🎽', points: 1890, tier: 'T4' },
   { rank: 2, username: 'LongBeachFan',  avatar: '🌊', points: 2100, tier: 'T4' },
   { rank: 3, username: 'You',           avatar: '👤', points: 0,    tier: 'T12', isMe: true },
-  { rank: 4, username: 'BeachBettor',   avatar: '🏖', points: 980,  tier: 'T5' },
+  { rank: 4, username: 'BeachFan',   avatar: '🏖', points: 980,  tier: 'T5' },
   { rank: 5, username: 'ShoreFan11',    avatar: '🦀', points: 750,  tier: 'T6' },
 ];
 

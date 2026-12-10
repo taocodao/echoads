@@ -27,7 +27,7 @@ const GUIDE_STEPS: GuideStep[] = [
   {
     id: 'overview', icon: '📱', title: 'Split-Screen Layout',
     desc: 'Live video on top, interactive panel on bottom.',
-    details: 'The app uses a dual-zone architecture. The top 45% is a live, uninterrupted sports broadcast. The bottom 55% is your interactive engagement zone where you earn points, play games, and redeem rewards — all without pausing the action.',
+    details: 'The app uses a dual-zone architecture. The top 45% is a live, uninterrupted sports broadcast. The bottom 55% is your interactive engagement zone where you earn points, play games, and redeem rewards, all without pausing the action.',
     color: '#3b82f6', zone: 'general',
   },
   {
@@ -39,19 +39,19 @@ const GUIDE_STEPS: GuideStep[] = [
   {
     id: 'bingo', icon: '🎲', title: 'Bingo',
     desc: 'Play sports bingo as events unfold live.',
-    details: 'A 5×5 bingo board is populated with possible game events — "Touchdown pass", "Penalty called", "Field goal attempt". Cells auto-mark when events occur on screen, and you can manually mark cells too. Complete a line to earn 500 bonus points!',
+    details: 'A 5×5 bingo board is populated with possible game events, "Touchdown pass", "Penalty called", "Field goal attempt". Cells auto-mark when events occur on screen, and you can manually mark cells too. Complete a line to earn 500 bonus points!',
     color: '#f59e0b', zone: 'tabs', tab: 'bingo',
   },
   {
     id: 'scratch', icon: '🎟', title: 'Scratch Cards',
     desc: 'Scratch to reveal prizes and coupon codes.',
-    details: 'Sponsored scratch cards let you reveal hidden prizes from local advertisers — discount codes, free items, or bonus points. Each card has a different win rate and prize tier. Winners get coupon codes saved directly to their Wallet.',
+    details: 'Sponsored scratch cards let you reveal hidden prizes from local advertisers, discount codes, free items, or bonus points. Each card has a different win rate and prize tier. Winners get coupon codes saved directly to their Wallet.',
     color: '#10b981', zone: 'tabs', tab: 'scratch',
   },
   {
     id: 'moreless', icon: '📊', title: 'More or Less',
     desc: 'Predict player stat lines for multiplied rewards.',
-    details: 'Pick whether key players will go OVER or UNDER their projected stat lines. The more picks you lock in, the higher your multiplier — up to 6× the base reward. Submit your picks before game time to see how you score.',
+    details: 'Pick whether key players will finish MORE or LESS than their projected stat lines. The more picks you lock in, the higher your multiplier, up to 6× the base reward. Submit your picks before game time to see how you score.',
     color: '#8b5cf6', zone: 'tabs', tab: 'moreless',
   },
   {
@@ -75,19 +75,19 @@ const GUIDE_STEPS: GuideStep[] = [
   {
     id: 'me', icon: '👤', title: 'Profile & AI Segments',
     desc: 'Your AI-powered fan profile and engagement tier.',
-    details: 'The on-device ProfileEngine (CoreML) analyzes your watch patterns, team preferences, and interaction history to build a privacy-first profile. Your audience tier (Casual → Superfan) unlocks progressively better ad rates and rewards.',
+    details: 'The on-device ProfileEngine (CoreML) analyzes your watch patterns, team preferences, and interaction history to build a privacy-first profile. Your audience tier (Casual → Superfan) unlocks progressively better offers and rewards.',
     color: '#a855f7', zone: 'tabs', tab: 'me',
   },
   {
-    id: 'ads', icon: '📺', title: 'Ad History & PoD',
-    desc: 'Blockchain-verified Proof-of-Delivery for every ad.',
-    details: 'Every ad served in the bottom zone is logged with a cryptographic Proof-of-Delivery transaction. View your complete ad history, CPM rates, brand info, and on-chain verification hashes. This is the advertiser\'s auditable proof of viewership.',
+    id: 'ads', icon: '📺', title: 'Sponsor History',
+    desc: 'A receipt for every sponsor break you watch.',
+    details: 'Every sponsor break you watch is logged with a delivery receipt. See the brand, the game moment it ran in, and a quality check, so local businesses can see their ad was delivered and viewed.',
     color: '#ef4444', zone: 'tabs', tab: 'ads',
   },
   {
     id: 'adbreak', icon: '🔴', title: 'Sponsored Ad Breaks',
     desc: 'Non-interruptive ads appear in the bottom zone only.',
-    details: 'When a commercial break triggers, a sponsored video plays in the bottom panel while the live game continues uninterrupted on top. Each ad includes a brand card with 3 CTAs: Claim Coupon, Join Club, and Order. The video never stops — ads are additive, not disruptive.',
+    details: 'When a commercial break triggers, a sponsored video plays in the bottom panel while the live game continues uninterrupted on top. Each ad includes a brand card with 3 CTAs: Claim Coupon, Join Club, and Order. The video never stops, ads are additive, not disruptive.',
     color: '#dc2626', zone: 'video',
   },
 ];
