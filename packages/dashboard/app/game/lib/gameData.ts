@@ -82,8 +82,8 @@ export const PREDICTIONS: Prediction[] = [
       { label: 'Rush', odds: '2.4x', emoji: '🏃' },
     ],
     pointReward: 75,
-    durationSec: 15,
-    appearsAt: 5,
+    durationSec: 25,
+    appearsAt: 3,
     correctIndex: 0,
     sponsor: 'Nike',
   },
@@ -96,8 +96,8 @@ export const PREDICTIONS: Prediction[] = [
       { label: 'No Score', odds: '1.8x', emoji: '❌' },
     ],
     pointReward: 125,
-    durationSec: 18,
-    appearsAt: 25,
+    durationSec: 25,
+    appearsAt: 62,
     correctIndex: 0,
   },
   {
@@ -109,8 +109,8 @@ export const PREDICTIONS: Prediction[] = [
       { label: 'Penalty', odds: '4.0x', emoji: '🚩' },
     ],
     pointReward: 100,
-    durationSec: 12,
-    appearsAt: 48,
+    durationSec: 25,
+    appearsAt: 150,
     correctIndex: 1,
     sponsor: 'DraftKings',
   },
@@ -122,8 +122,8 @@ export const PREDICTIONS: Prediction[] = [
       { label: 'No', odds: '2.0x', emoji: '🛡️' },
     ],
     pointReward: 150,
-    durationSec: 20,
-    appearsAt: 62,
+    durationSec: 25,
+    appearsAt: 225,
     correctIndex: 0,
   },
 ];
@@ -232,13 +232,13 @@ export const AD_CATALOG: AdCreative[] = [
 //  t=280 → Rocco's #2 (34s)
 //
 export const COMMERCIAL_BREAKS: CommercialBreak[] = [
-  { id: 'break-1', triggerAt: 15,  label: 'Commercial Break', ads: [AD_ROOFTOP_1] },
-  { id: 'break-2', triggerAt: 50,  label: 'Commercial Break', ads: [AD_AJWARD]    },
-  { id: 'break-3', triggerAt: 95,  label: 'Commercial Break', ads: [AD_ROCCOS_1]  },
-  { id: 'break-4', triggerAt: 140, label: 'Commercial Break', ads: [AD_BONSAI]    },
+  { id: 'break-1', triggerAt: 40,  label: 'Commercial Break', ads: [AD_ROOFTOP_1] },
+  { id: 'break-2', triggerAt: 115,  label: 'Commercial Break', ads: [AD_AJWARD]    },
+  { id: 'break-3', triggerAt: 340,  label: 'Commercial Break', ads: [AD_ROCCOS_1]  },
+  { id: 'break-4', triggerAt: 265, label: 'Commercial Break', ads: [AD_BONSAI]    },
   { id: 'break-5', triggerAt: 190, label: 'Commercial Break', ads: [AD_OLDRAM]    },
-  { id: 'break-6', triggerAt: 235, label: 'Commercial Break', ads: [AD_ROOFTOP_2] },
-  { id: 'break-7', triggerAt: 280, label: 'Commercial Break', ads: [AD_ROCCOS_2]  },
+  { id: 'break-6', triggerAt: 415, label: 'Commercial Break', ads: [AD_ROOFTOP_2] },
+  { id: 'break-7', triggerAt: 490, label: 'Commercial Break', ads: [AD_ROCCOS_2]  },
 ];
 
 

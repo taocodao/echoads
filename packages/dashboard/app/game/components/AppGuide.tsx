@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const T = {
   surface: 'rgba(20,26,40,0.9)',
@@ -20,6 +20,7 @@ interface GuideStep {
   details: string;
   color: string;
   zone: 'video' | 'tabs' | 'general';
+  tab?: string;
 }
 
 const GUIDE_STEPS: GuideStep[] = [
@@ -33,55 +34,55 @@ const GUIDE_STEPS: GuideStep[] = [
     id: 'predict', icon: '🎯', title: 'Predict',
     desc: 'Make real-time predictions on live game events.',
     details: 'Contextual prediction cards appear based on what\'s happening in the game. Pick the correct outcome before the timer runs out to earn bonus points. Predictions are sponsored by local businesses, connecting the game to the local economy.',
-    color: T.orange, zone: 'tabs',
+    color: T.orange, zone: 'tabs', tab: 'predict',
   },
   {
     id: 'bingo', icon: '🎲', title: 'Bingo',
     desc: 'Play sports bingo as events unfold live.',
     details: 'A 5×5 bingo board is populated with possible game events — "Touchdown pass", "Penalty called", "Field goal attempt". Cells auto-mark when events occur on screen, and you can manually mark cells too. Complete a line to earn 500 bonus points!',
-    color: '#f59e0b', zone: 'tabs',
+    color: '#f59e0b', zone: 'tabs', tab: 'bingo',
   },
   {
     id: 'scratch', icon: '🎟', title: 'Scratch Cards',
     desc: 'Scratch to reveal prizes and coupon codes.',
     details: 'Sponsored scratch cards let you reveal hidden prizes from local advertisers — discount codes, free items, or bonus points. Each card has a different win rate and prize tier. Winners get coupon codes saved directly to their Wallet.',
-    color: '#10b981', zone: 'tabs',
+    color: '#10b981', zone: 'tabs', tab: 'scratch',
   },
   {
     id: 'moreless', icon: '📊', title: 'More or Less',
     desc: 'Predict player stat lines for multiplied rewards.',
     details: 'Pick whether key players will go OVER or UNDER their projected stat lines. The more picks you lock in, the higher your multiplier — up to 6× the base reward. Submit your picks before game time to see how you score.',
-    color: '#8b5cf6', zone: 'tabs',
+    color: '#8b5cf6', zone: 'tabs', tab: 'moreless',
   },
   {
     id: 'market', icon: '📍', title: 'Local Marketplace',
     desc: 'Discover deals from nearby businesses.',
     details: 'Geo-targeted offers from restaurants, bars, and shops within a 5-mile radius. Browse menus, claim exclusive coupons, and join loyalty clubs. Each business listing includes active offers and one-tap coupon claiming.',
-    color: '#06b6d4', zone: 'tabs',
+    color: '#06b6d4', zone: 'tabs', tab: 'market',
   },
   {
     id: 'wallet', icon: '💳', title: 'Wallet',
     desc: 'Store earned rewards, coupons & loyalty cards.',
     details: 'Your personal vault for everything you\'ve earned. Claimed coupons show with their offer details and promo codes. Loyalty club memberships are tracked here. Rewards can be exported to Apple Wallet as dynamic PassKit passes for POS redemption.',
-    color: T.teal, zone: 'tabs',
+    color: T.teal, zone: 'tabs', tab: 'wallet',
   },
   {
     id: 'board', icon: '🏆', title: 'Leaderboard',
     desc: 'Compete against other fans for the top spot.',
     details: 'Real-time leaderboard ranks all viewers by points earned during the session. Climb the ranks through predictions, bingo lines, scratch wins, and ad engagement. Top performers earn bonus multipliers and exclusive rewards.',
-    color: '#fbbf24', zone: 'tabs',
+    color: '#fbbf24', zone: 'tabs', tab: 'board',
   },
   {
     id: 'me', icon: '👤', title: 'Profile & AI Segments',
     desc: 'Your AI-powered fan profile and engagement tier.',
     details: 'The on-device ProfileEngine (CoreML) analyzes your watch patterns, team preferences, and interaction history to build a privacy-first profile. Your audience tier (Casual → Superfan) unlocks progressively better ad rates and rewards.',
-    color: '#a855f7', zone: 'tabs',
+    color: '#a855f7', zone: 'tabs', tab: 'me',
   },
   {
     id: 'ads', icon: '📺', title: 'Ad History & PoD',
     desc: 'Blockchain-verified Proof-of-Delivery for every ad.',
     details: 'Every ad served in the bottom zone is logged with a cryptographic Proof-of-Delivery transaction. View your complete ad history, CPM rates, brand info, and on-chain verification hashes. This is the advertiser\'s auditable proof of viewership.',
-    color: '#ef4444', zone: 'tabs',
+    color: '#ef4444', zone: 'tabs', tab: 'ads',
   },
   {
     id: 'adbreak', icon: '🔴', title: 'Sponsored Ad Breaks',
@@ -91,11 +92,36 @@ const GUIDE_STEPS: GuideStep[] = [
   },
 ];
 
-export function AppGuide() {
+export function AppGuide({ onSelectTab }: { onSelectTab?: (tab: any) => void }) {
   const [expandedId, setExpandedId] = useState<string | null>('overview');
+  const [voiceOn, setVoiceOn] = useState(true);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const stop = () => {
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
+    setSpeakingId(null);
+  };
+
+  const speak = (id: string) => {
+    stop();
+    const a = new Audio(`/game/guide-audio/${id}.mp3?v=1`);
+    audioRef.current = a;
+    a.onended = () => { if (audioRef.current === a) { audioRef.current = null; setSpeakingId(null); } };
+    a.onerror = () => { if (audioRef.current === a) { audioRef.current = null; setSpeakingId(null); } };
+    setSpeakingId(id);
+    a.play().catch(() => setSpeakingId(null));
+  };
+
+  useEffect(() => () => { if (audioRef.current) audioRef.current.pause(); }, []);
 
   const toggle = (id: string) => {
-    setExpandedId(prev => prev === id ? null : id);
+    const opening = expandedId !== id;
+    setExpandedId(opening ? id : null);
+    if (!opening) { stop(); return; }
+    const step = GUIDE_STEPS.find(x => x.id === id);
+    if (step?.tab && onSelectTab) onSelectTab(step.tab);
+    if (voiceOn) speak(id); else stop();
   };
 
   return (
@@ -109,6 +135,14 @@ export function AppGuide() {
             <div style={{ fontSize: '1.05rem', fontWeight: 800, color: T.text, letterSpacing: '-0.3px' }}>Interactive Guide</div>
             <div style={{ fontSize: '0.72rem', color: T.faint }}>Tap any feature to learn more</div>
           </div>
+          <button
+            onClick={() => { const next = !voiceOn; setVoiceOn(next); if (!next) stop(); else if (expandedId) speak(expandedId); }}
+            aria-pressed={voiceOn}
+            aria-label={voiceOn ? 'Turn voice over off' : 'Turn voice over on'}
+            style={{ marginLeft: 'auto', padding: '5px 10px', borderRadius: 999, fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer', background: voiceOn ? 'rgba(0,201,177,0.15)' : 'rgba(255,255,255,0.05)', color: voiceOn ? T.teal : T.muted, border: `1px solid ${voiceOn ? 'rgba(0,201,177,0.4)' : T.border}` }}
+          >
+            {voiceOn ? '🔊 Voice on' : '🔇 Voice off'}
+          </button>
         </div>
       </div>
 
@@ -167,6 +201,12 @@ export function AppGuide() {
                   }}>
                     {step.details}
                   </div>
+                  <button
+                    onClick={() => (speakingId === step.id ? stop() : speak(step.id))}
+                    style={{ marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,0.05)', border: `1px solid ${T.border}`, borderRadius: 8, padding: '4px 10px', fontSize: '0.68rem', color: T.text, fontWeight: 600, cursor: 'pointer' }}
+                  >
+                    {speakingId === step.id ? '⏹ Stop' : '▶ Listen'}
+                  </button>
                   {step.zone === 'tabs' && (
                     <div style={{
                       marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 6,

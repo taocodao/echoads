@@ -230,7 +230,7 @@ export default function GamePage() {
   };
 
   const shareGame = async () => {
-    const shareData = { title: 'Arenza', text: "I'm watching Eagles vs Bears LIVE on Arenza! Join me and earn 500 bonus pts ????", url: 'https://arenza.tv/join?ref=demo-user' };
+    const shareData = { title: 'Arenza', text: "I'm watching Eagles vs Bears LIVE on Arenza! Join me and earn 500 bonus pts", url: 'https://arenza.tv/join?ref=demo-user' };
     if (navigator.share) { await navigator.share(shareData).catch(() => {}); }
     else { navigator.clipboard.writeText(shareData.url).catch(() => {}); setShareToast(true); setTimeout(() => setShareToast(false), 2000); }
   };
@@ -373,7 +373,28 @@ export default function GamePage() {
 
   const lastEventIdRef = useRef<string | null>(null);
 
+  // Bring the Predict tab forward when a new question drops (unless the user is browsing on their own)
+  const predictionId = g.activePrediction?.id;
+  useEffect(() => {
+    if (!predictionId || tabUserInteracted) return;
+    setTab('predict');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [predictionId]);
+
+  const [adHint, setAdHint] = useState(false);
+
+  /** Used by the Interactive Guide: jump the phone to the tab being explained */
+  const onGuideSelect = (t: TabKey) => {
+    setTab(t);
+    setTabUserInteracted(true);
+    setTimeout(() => setTabUserInteracted(false), 30000);
+  };
+
   const onTabClick = (t: TabKey) => {
+    if (currentAdBreak) {
+      setAdHint(true);
+      setTimeout(() => setAdHint(false), 3500);
+    }
     setTab(t);
     setTabUserInteracted(true);
     profileEngine.recordTabVisit(t);
@@ -415,7 +436,7 @@ export default function GamePage() {
     <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: '2.5rem', padding: '0 0 4rem', justifyContent: 'center', flexWrap: 'wrap' }}>
 
       {/* ── Interactive Guide (Left) ───────────────────────────────────────── */}
-      <AppGuide />
+      <AppGuide onSelectTab={onGuideSelect} />
 
       {/* ── iPhone App Preview (Center) ────────────────────────────────────── */}
       <IPhoneFrame points={g.points}>
@@ -485,6 +506,12 @@ export default function GamePage() {
 
       {/* ══ BOTTOM: Ad Zone (L-band) or Interactive Tabs ══════════════════ */}
       <div style={{ flex: '1 1 55%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+
+        {adHint && (
+          <div role="status" style={{ position: 'fixed', top: 70, left: '50%', transform: 'translateX(-50%)', background: 'rgba(20,26,40,0.95)', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', padding: '8px 16px', borderRadius: 999, fontSize: 12, fontWeight: 700, zIndex: 999, whiteSpace: 'nowrap' }}>
+            Sponsor break playing. Your tab opens when it ends.
+          </div>
+        )}
 
         {/* Share toast */}
         {shareToast && (

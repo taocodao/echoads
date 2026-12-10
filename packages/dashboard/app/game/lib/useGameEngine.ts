@@ -97,10 +97,15 @@ export function useGameEngine() {
       setElapsed(t);
 
       // Loop at 300s — accommodates long ads (Coca-Cola 1:49, FIFA 1:36, iPhone 1:43)
-      if (t > 300) { clockRef.current = 0; return; }
+      if (t > 540) {
+        clockRef.current = 0;
+        // Replay the prediction cycle on each loop so Predict keeps working
+        Array.from(firedEvents.current).forEach(k => { if (k.startsWith('pred-')) firedEvents.current.delete(k); });
+        return;
+      }
 
       // Update simulated game clock (counts down from 8:44 in Q3)
-      const totalSecs = 8 * 60 + 44 - t;
+      const totalSecs = 8 * 60 + 44 - (t % 524);
       if (totalSecs > 0) {
         const m = Math.floor(totalSecs / 60);
         const s = totalSecs % 60;
