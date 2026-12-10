@@ -1,0 +1,64 @@
+{
+  "title": "Game night demo",
+  "sampleLabel": "Sample data: fictional teams, merchants and offers",
+  "teams": { "home": "Riverside Hawks", "away": "Lakeview Bears" },
+  "merchants": {
+    "pizza":  { "name": "Corner Pizza",      "short": "Pizza",  "color": "#ff6b35" },
+    "diner":  { "name": "Main Street Diner", "short": "Diner",  "color": "#ffc107" },
+    "coffee": { "name": "Bean There Coffee", "short": "Coffee", "color": "#00c9b1" },
+    "wings":  { "name": "Harbor Wings",      "short": "Wings",  "color": "#7c3aed" }
+  },
+  "pickOfThree": [
+    { "id": "pizza",  "merchant": "pizza",  "title": "10 percent off a large pizza", "detail": "Dine in or take out" },
+    { "id": "coffee", "merchant": "coffee", "title": "10 percent off any drink",     "detail": "Any size, any time today" },
+    { "id": "wings",  "merchant": "wings",  "title": "10 percent off a wings basket", "detail": "Dine in only" }
+  ],
+  "ladder": [10, 15, 20],
+  "tasks": [
+    { "id": "spotlight", "kind": "watch", "title": "Watch the 15 second spotlight", "seconds": 15 },
+    { "id": "quiz", "kind": "quiz", "title": "One question from a sponsor", "question": "What does Corner Pizza bake in?", "options": ["A stone oven", "A microwave", "A toaster"], "answer": 0 }
+  ],
+  "events": {
+    "kickoff":   { "label": "Kickoff",        "code": "GMS_STANDARD", "cell": null,           "score": [0, 0], "line": "Riverside Hawks kick off. Game on." },
+    "touchdown": { "label": "Touchdown",      "code": "GMS_SCORE",    "cell": "Touchdown",    "score": [7, 0], "line": "Touchdown, Hawks! 34 yard strike.", "offer": { "id": "moment-touchdown", "merchant": "pizza", "title": "Touchdown slice", "detail": "Free slice with any drink", "tag": "Moment offer" } },
+    "sack":      { "label": "Sack",           "code": "GMS_CLUTCH",   "cell": "Sack",         "score": [0, 0], "line": "Sack! Hawks bring down the Bears quarterback.", "offer": { "id": "moment-sack", "merchant": "diner", "title": "Sack snack", "detail": "Free fries with any sandwich", "tag": "Moment offer" } },
+    "timeout":   { "label": "Timeout",        "code": "GMS_TIMEOUT",  "cell": "Timeout",      "score": [0, 0], "line": "Timeout called. Time for coffee.", "offer": { "id": "moment-timeout", "merchant": "coffee", "title": "Timeout coffee", "detail": "Free pastry with any coffee", "tag": "Moment offer" } },
+    "fieldgoal": { "label": "Field goal",     "code": "GMS_SCORE",    "cell": "Field goal",   "score": [3, 0], "line": "Field goal is good. Hawks seal it." },
+    "question":  { "label": "Timed question", "code": "GMS_PREDICTION_WIN", "cell": null,     "score": [0, 0], "line": "Next play: pass or run?" },
+    "break":     { "label": "Sponsor break",  "code": "GMS_SPONSOR_QUIZ",   "cell": "Sponsor break", "score": [0, 0], "line": "Sponsor break. Two quick tasks raise your offer." }
+  },
+  "cardCells": ["Touchdown", "Sack", "Timeout", "Field goal", "Sponsor break", "Final whistle"],
+  "cardLineAt": 4,
+  "question": { "prompt": "Next play: pass or run?", "options": [ { "id": "pass", "label": "Pass", "pct": 62 }, { "id": "run", "label": "Run", "pct": 38 } ] },
+  "morning": { "id": "morning-coffee", "merchant": "coffee", "win": { "title": "Celebrate tomorrow", "detail": "Free pastry with any coffee, until 10:30 AM" }, "loss": { "title": "Shake it off tomorrow", "detail": "Free pastry with any coffee, until 10:30 AM" } },
+  "streak": { "attended": 1, "of": 4 },
+  "loopStops": ["pizza", "coffee", "wings"],
+  "town": { "start": 8, "goal": 12, "bonus": "Free cookie with any coffee for every neighbor" },
+  "regulars": [
+    { "name": "Aaliyah", "badge": "Season regular" },
+    { "name": "Ben", "badge": "3 stops" },
+    { "name": "Carlos", "badge": "Early arrival" },
+    { "name": "Dana", "badge": "Season regular" },
+    { "name": "Mia", "badge": "3 stops" },
+    { "name": "Omar", "badge": "Streak 3" },
+    { "name": "Priya", "badge": "Early arrival" },
+    { "name": "Zoe", "badge": "Season regular" }
+  ],
+  "pin": "1234",
+  "denials": {
+    "one_per_merchant": "Already confirmed for this merchant tonight. One confirm per merchant per game.",
+    "reveal_locked": "Sealed card stays closed until staff confirm a visit.",
+    "no_claim": "No saved offer to confirm. The fan must claim it first.",
+    "bad_pin": "That PIN does not match. Try again.",
+    "bad_pass": "Pass could not be verified. Ask the fan to refresh the pass."
+  },
+  "sealed": { "title": "Sealed card", "reveal": "Free cookie with your order" },
+  "composer": {
+    "goals": ["Fill slow Tuesday nights", "Launch the new menu", "Bring in more morning coffee"],
+    "proposals": {
+      "Fill slow Tuesday nights": { "trigger": "Timeout offer on Tuesday games", "ladder": "10, 15, then 20 percent with a spotlight and a quiz", "pick": "Pick 1 of 3 slot: Tuesday dinner" },
+      "Launch the new menu": { "trigger": "Touchdown offer for the new item", "ladder": "10, 15, then 20 percent with a menu quiz", "pick": "Pick 1 of 3 slot: new item" },
+      "Bring in more morning coffee": { "trigger": "Next-morning offer after the final whistle", "ladder": "10, 15, then 20 percent with a spotlight", "pick": "Pick 1 of 3 slot: morning pastry" }
+    }
+  }
+}
