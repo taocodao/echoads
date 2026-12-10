@@ -39,7 +39,7 @@ export function SponsorConsole({ state }: { state: LoopState }) {
       {rows.map(([k, v]) => (
         <div key={k} style={{ marginBottom: 6 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', color: T.text, fontSize: 14 }}><span>{k}</span><b>{v}</b></div>
-          <div style={{ height: 6, background: T.surface2, borderRadius: 3 }}><div style={{ width: `${(v / max) * 100}%`, height: '100%', background: k === 'Confirmed visits' ? T.green : T.teal, borderRadius: 3 }} /></div>
+          <div style={{ height: 6, background: T.surface2, borderRadius: 3 }}><div style={{ width: `${(v / max) * 100}%`, height: '100%', background: k === 'Confirmed visits' ? T.green : T.teal, borderRadius: 3, transition: 'width .6s' }} /></div>
         </div>
       ))}
       <div style={{ color: T.text, fontWeight: 800, marginTop: 8 }}>Billed visits: {t.billed}</div>

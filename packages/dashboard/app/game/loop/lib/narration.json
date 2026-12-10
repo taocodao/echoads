@@ -1,0 +1,18 @@
+[
+ {"title": "Scan the code", "look": "phone", "text": "First, the fan scans the code that appears on the stream, using the phone camera. That joins the game. There is no app to download, and the stream itself does not change."},
+ {"title": "Pick a side", "look": "phone", "text": "Next, the fan picks a side, the Hawks or the Bears. It is one quick tap to say who they are rooting for tonight."},
+ {"title": "Pick 1 of 3", "look": "phone", "text": "Now the fan picks one offer out of three from local shops. The other two go back on the shelf. We record which one they choose and how fast."},
+ {"title": "Kickoff", "look": "phone", "text": "Kickoff. The game card on the phone starts filling in as moments happen on the stream."},
+ {"title": "Touchdown offer", "look": "phone", "text": "A touchdown fires a moment offer from a local pizza shop. The fan saves it to the pass. Saving is free for the sponsor."},
+ {"title": "Sack offer", "look": "phone", "text": "A sack brings a different offer, this time from the diner. Each moment can carry a different local merchant."},
+ {"title": "Sponsor break", "look": "phone", "text": "At the sponsor break, the fan can do two quick tasks to raise their offer. One is a fifteen second spotlight, the other is one question. Each task adds five percent, from ten, to fifteen, to twenty. It stops at twenty."},
+ {"title": "Timed question", "look": "phone", "text": "Between plays, a timed question keeps fans playing along and shows what the crowd picked. The percentages here are sample data."},
+ {"title": "Timeout offer", "look": "phone", "text": "A timeout brings a coffee offer. The fan saves it with one tap."},
+ {"title": "Field goal", "look": "phone", "text": "A field goal marks another square on the game card."},
+ {"title": "Final whistle", "look": "phone", "text": "Final whistle. Win or lose, the fan gets the same next morning offer from the coffee shop. Only the wording changes."},
+ {"title": "Walk to the counter", "look": "phone", "text": "Now the fan walks into the shop and shows the pass."},
+ {"title": "Staff confirm the visit", "look": "counter", "text": "Staff confirm the visit on the counter device, with one tap or a PIN. Only now does it count as a visit, and the sealed card opens on the phone."},
+ {"title": "Try to cheat", "look": "counter", "text": "If someone tries to confirm twice, or without a visit, the counter denies it. Those are never counted."},
+ {"title": "Next morning", "look": "phone", "text": "The next morning, a message with the coffee offer shows up on the lock screen."},
+ {"title": "Morning visit", "look": "report", "text": "The fan comes back, staff confirm again, and that second visit is counted too. The sponsor report counts only confirmed visits."}
+]

@@ -20,7 +20,7 @@ export function speak(i: number): Promise<void> {
   stopVoice();
   if (!voiceOn() || typeof Audio === 'undefined') return Promise.resolve();
   return new Promise<void>(resolve => {
-    const a = new Audio(`/game/loop-audio/step-${String(i).padStart(2, '0')}.mp3`);
+    const a = new Audio(`/game/loop-audio/step-${String(i).padStart(2, '0')}.mp3?v=2`);
     current = a;
     const done = () => { if (current === a) current = null; cancel = null; resolve(); };
     cancel = done;

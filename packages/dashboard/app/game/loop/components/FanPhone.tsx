@@ -6,6 +6,7 @@ import { ladderPct, lineComplete, stopsDone, townProgress } from '../lib/machine
 import type { Action, LoopState, PassOffer } from '../lib/types';
 import { card, chip, ghost, green, label, primary } from './ui';
 import { LockScreenMock } from './LockScreenMock';
+import type { Tab as BeatTab } from '../lib/runOfShow';
 
 type Tab = 'play' | 'offers' | 'pass' | 'season';
 interface P { state: LoopState; dispatch: (a: Action) => void }
@@ -33,6 +34,7 @@ function PlayTab({ state, dispatch, go }: P & { go: (t: Tab) => void }) {
   const cells = cfg.cardCells;
   const marked = cells.filter(c => state.card.includes(c)).length;
   const fresh = state.offers.filter(o => o.status === 'shown');
+  const recent = state.offers.filter(o => o.source === 'moment' && o.status !== 'shown').slice(-1);
   return (
     <div>
       <div style={card}>
@@ -64,6 +66,7 @@ function PlayTab({ state, dispatch, go }: P & { go: (t: Tab) => void }) {
       {fresh.map(o => (
         <OfferCard key={o.id} o={o} pct={0} action={<button style={{ ...primary, width: '100%' }} onClick={() => dispatch({ type: 'claim_offer', id: o.id })}>Save to my pass</button>} />
       ))}
+      {recent.map(o => <OfferCard key={'r' + o.id} o={o} pct={0} />)}
       {state.card.includes('Sponsor break') && state.pickedOffer && state.ladderStep < cfg.ladder.length - 1 && (
         <div style={card}>
           <div style={{ color: T.text, fontWeight: 700, marginBottom: 6 }}>Sponsor break: boost your offer</div>
@@ -106,8 +109,8 @@ function OffersTab({ state, dispatch }: P) {
       <div>
         <div style={label}>Pick 1 of 3</div>
         <div style={{ color: T.muted, fontSize: 14, marginBottom: 8 }}>Choose the offer you want. The others go back to the shelf.</div>
-        {cfg.pickOfThree.map(o => (
-          <div key={o.id} style={{ ...card, borderLeft: `4px solid ${cfg.merchants[o.merchant].color}` }}>
+        {cfg.pickOfThree.map((o, i) => (
+          <div key={o.id} style={{ ...card, animationDelay: `${i * 0.15}s`, animationFillMode: 'backwards', borderLeft: `4px solid ${cfg.merchants[o.merchant].color}` }}>
             <div style={{ fontWeight: 800, color: T.text }}>{cfg.merchants[o.merchant].name}</div>
             <div style={{ color: T.text }}>{o.title}</div>
             <div style={{ color: T.muted, fontSize: 14, marginBottom: 8 }}>{o.detail}</div>
@@ -123,9 +126,9 @@ function OffersTab({ state, dispatch }: P) {
       <div style={label}>Your pick</div>
       <div style={card}>
         <div style={{ fontWeight: 800, color: T.text }}>{cfg.merchants[picked.merchant].name}</div>
-        <div style={{ color: T.text, fontSize: 22, fontWeight: 800 }}>{pct} percent off</div>
+        <div key={pct} style={{ color: T.text, fontSize: 22, fontWeight: 800, animation: 'loopPop .5s ease-out', transformOrigin: 'left' }}>{pct} percent off</div>
         <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-          {cfg.ladder.map((p, i) => <div key={p} style={{ flex: 1, textAlign: 'center', padding: '6px 0', borderRadius: 8, fontWeight: 800, fontSize: 13, background: i <= state.ladderStep ? T.teal : T.surface2, color: i <= state.ladderStep ? '#04211d' : T.muted }}>{p}%</div>)}
+          {cfg.ladder.map((p, i) => <div key={p} style={{ flex: 1, textAlign: 'center', padding: '6px 0', borderRadius: 8, fontWeight: 800, fontSize: 13, background: i <= state.ladderStep ? T.teal : T.surface2, transition: 'background .5s', color: i <= state.ladderStep ? '#04211d' : T.muted }}>{p}%</div>)}
         </div>
         <div style={{ color: T.muted, fontSize: 13, marginTop: 6 }}>Two quick tasks raise the offer. It tops out at {cfg.ladder[cfg.ladder.length - 1]} percent.</div>
       </div>
@@ -236,11 +239,12 @@ function SeasonTab({ state }: P) {
   );
 }
 
-export function FanPhone({ state, dispatch }: P) {
+export function FanPhone({ state, dispatch, forceTab }: P & { forceTab?: { tab: BeatTab; n: number } | null }) {
   const [tab, setTab] = useState<Tab>('play');
   const { home, away } = cfg.teams;
   const tabs: [Tab, string][] = [['play', 'Play'], ['offers', 'Offers'], ['pass', 'Pass'], ['season', 'Season']];
   useEffect(() => { if (state.joined && state.side && !state.pickedOffer) setTab('offers'); }, [state.joined, state.side, state.pickedOffer]);
+  useEffect(() => { if (forceTab) setTab(forceTab.tab); }, [forceTab]);
   const intro = !state.joined || !state.side;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', color: T.text, fontFamily: 'Inter, system-ui, sans-serif' }}>
@@ -255,13 +259,18 @@ export function FanPhone({ state, dispatch }: P) {
               <>
                 <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 6 }}>Scan the code on the stream</div>
                 <div style={{ color: T.muted, marginBottom: 12 }}>No download. Your phone becomes the second window.</div>
+                <div aria-hidden style={{ position: 'relative', height: 96, margin: '0 auto 12px', width: 96, border: `2px dashed ${T.orange}`, borderRadius: 12, overflow: 'hidden' }}>
+                  <div style={{ position: 'absolute', left: 0, right: 0, height: 3, background: T.orange, boxShadow: `0 0 8px ${T.orange}`, animation: 'loopScan 1.4s linear infinite alternate' }} />
+                </div>
                 <button style={{ ...primary, width: '100%' }} onClick={() => dispatch({ type: 'scan_join' })}>Scan the code</button>
               </>
             ) : (
               <>
-                <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 10 }}>Pick your side</div>
-                <button style={{ ...primary, width: '100%', marginBottom: 8 }} onClick={() => dispatch({ type: 'pick_side', side: 'home' })}>{home}</button>
-                <button style={{ ...ghost, width: '100%' }} onClick={() => dispatch({ type: 'pick_side', side: 'away' })}>{away}</button>
+                <div style={{ marginBottom: 6 }}><span style={{ ...chip(T.green), animation: 'loopPop .5s ease-out' }}>Joined</span></div>
+                <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 4 }}>Pick your side</div>
+                <div style={{ color: T.muted, fontSize: 14, marginBottom: 10 }}>Who are you rooting for tonight?</div>
+                <button style={{ ...primary, width: '100%', marginBottom: 8, animation: 'loopNudge 1.4s infinite' }} onClick={() => dispatch({ type: 'pick_side', side: 'home' })}>{home}</button>
+                <button style={{ ...ghost, width: '100%', animation: 'loopNudge 1.4s infinite .3s' }} onClick={() => dispatch({ type: 'pick_side', side: 'away' })}>{away}</button>
               </>
             )}
           </div>

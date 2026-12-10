@@ -36,11 +36,11 @@ export function StaffPane({ state, dispatch }: { state: LoopState; dispatch: (a:
           <div style={{ color: T.muted, fontSize: 12, marginTop: 4 }}>Demo PIN: {cfg.pin}</div>
         </>
       )}
-      {fresh && denial && <div role="alert" style={{ marginTop: 10, background: 'rgba(239,68,68,.15)', color: T.red, borderRadius: 10, padding: 10, fontWeight: 700, fontSize: 14 }}>{cfg.denials[denial.reason] ?? 'Denied.'}</div>}
+      {fresh && denial && <div role="alert" key={denial.t} style={{ animation: 'loopShake .4s', marginTop: 10, background: 'rgba(239,68,68,.15)', color: T.red, borderRadius: 10, padding: 10, fontWeight: 700, fontSize: 14 }}>{cfg.denials[denial.reason] ?? 'Denied.'}</div>}
       {state.confirms.length > 0 && (
         <div style={{ marginTop: 12 }}>
           <div style={label}>Confirmed tonight</div>
-          {state.confirms.map((c, i) => <div key={i} style={{ color: T.text, fontSize: 14 }}>{cfg.merchants[c.merchant].name} ({c.method === 'pin' ? 'PIN' : 'tap'}, {c.day === 2 ? 'next morning' : 'game night'})</div>)}
+          {state.confirms.map((c, i) => <div key={i} style={{ color: T.text, fontSize: 14, animation: 'loopFlash 1.6s ease-out', borderRadius: 6, padding: '2px 4px' }}>{cfg.merchants[c.merchant].name} ({c.method === 'pin' ? 'PIN' : 'tap'}, {c.day === 2 ? 'next morning' : 'game night'})</div>)}
         </div>
       )}
       <div style={{ marginTop: 10 }}><button style={ghost} onClick={() => dispatch({ type: 'go_counter' })}>Fan arrives at counter</button></div>
