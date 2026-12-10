@@ -1,3 +1,5 @@
+'use client';
+import { useState } from 'react';
 import { T } from '../lib/theme';
 import { cfg } from '../lib/useLoop';
 import type { LoopState } from '../lib/types';
@@ -14,20 +16,25 @@ function QrSlate() {
   );
 }
 
+const VIDEO_URL = 'https://lavcma6duvpplftv.public.blob.vercel-storage.com/NFL%20video%20clips%20for%20demo.mp4';
+
+// Top screen: the same stream clip as /game. The phone sits under it as the second screen.
 export function StreamWindow({ state }: { state: LoopState }) {
-  const { home, away } = cfg.teams;
+  const [muted, setMuted] = useState(true);
   return (
-    <div style={{ width: '100%' }}>
-      <div style={{ ...{ position: 'relative', aspectRatio: '16 / 9', minHeight: 170, background: 'linear-gradient(160deg,#10331f,#0b1a12)', borderRadius: 12, border: `1px solid ${T.border}`, overflow: 'hidden', color: T.text } }}>
-        <div style={{ position: 'absolute', top: 8, left: 8, right: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ background: 'rgba(0,0,0,.6)', borderRadius: 8, padding: '4px 10px', fontWeight: 800, fontSize: 14 }}>
-            {home} {state.score[0]} : {state.score[1]} {away}
-          </div>
-          <div style={{ background: 'rgba(0,0,0,.6)', borderRadius: 8, padding: '4px 8px', fontSize: 12, color: T.gold, fontWeight: 700 }}>Scripted stand-in feed</div>
-        </div>
-        <div style={{ position: 'absolute', left: 12, right: 12, top: '38%', fontSize: 18, fontWeight: 800 }}>{state.clockLine}</div>
-        <div style={{ position: 'absolute', right: 10, bottom: 10 }}>{state.joined ? <div style={{ background: 'rgba(0,0,0,.6)', borderRadius: 8, padding: '4px 10px', fontSize: 12, fontWeight: 700 }}>Fan joined</div> : <QrSlate />}</div>
-        <div style={{ position: 'absolute', left: 10, bottom: 10, fontSize: 12, color: T.muted }}>The stream stays unchanged. The phone is the second window.</div>
+    <div style={{ position: 'relative', width: '100%', height: '100%', background: '#000', overflow: 'hidden', color: T.text }}>
+      <video src={VIDEO_URL} autoPlay playsInline loop muted={muted} preload="auto" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      <div style={{ position: 'absolute', top: 8, left: 8, background: 'rgba(0,0,0,.65)', borderRadius: 8, padding: '3px 8px', fontSize: 12, fontWeight: 800 }}>Top screen: the stream</div>
+      <button onClick={() => setMuted(m => !m)} aria-label={muted ? 'Turn stream sound on' : 'Turn stream sound off'}
+        style={{ position: 'absolute', top: 8, right: 8, minHeight: 44, minWidth: 44, borderRadius: 22, border: 'none', background: 'rgba(0,0,0,.65)', color: T.text, fontWeight: 800, cursor: 'pointer', padding: '0 12px' }}>
+        {muted ? 'Sound off' : 'Sound on'}
+      </button>
+      <div style={{ position: 'absolute', left: 8, bottom: 8, maxWidth: '55%', background: 'rgba(0,0,0,.65)', borderRadius: 8, padding: '4px 8px', fontSize: 12, fontWeight: 700 }}>
+        {state.clockLine}
+        <div style={{ color: T.gold, fontWeight: 600 }}>Scripted game events on the phone</div>
+      </div>
+      <div style={{ position: 'absolute', right: 8, bottom: 8 }}>
+        {state.joined ? <div style={{ background: 'rgba(0,0,0,.65)', borderRadius: 8, padding: '4px 10px', fontSize: 12, fontWeight: 700 }}>Fan joined</div> : <QrSlate />}
       </div>
     </div>
   );

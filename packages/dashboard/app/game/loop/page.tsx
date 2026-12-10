@@ -6,9 +6,8 @@ import { useLoop } from './lib/useLoop';
 import { BEATS } from './lib/runOfShow';
 import { speak, stopVoice } from './lib/narrator';
 import { SampleBanner } from './components/SampleBanner';
-import { StreamWindow } from './components/StreamWindow';
+import { TwoScreen } from './components/TwoScreen';
 import { DirectorPanel } from './components/DirectorPanel';
-import { FanPhone } from './components/FanPhone';
 import { StaffPane } from './components/StaffPane';
 import { SponsorConsole } from './components/SponsorConsole';
 
@@ -59,7 +58,7 @@ export default function LoopPage() {
     return (
       <div style={{ ...shell, display: 'flex', flexDirection: 'column' }}>
         <SampleBanner />
-        <IPhoneFrame points={0}><FanPhone state={state} dispatch={dispatch} /></IPhoneFrame>
+        <IPhoneFrame points={0}><TwoScreen state={state} dispatch={dispatch} /></IPhoneFrame>
       </div>
     );
   }
@@ -79,11 +78,10 @@ export default function LoopPage() {
       <SampleBanner />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, padding: 16, justifyContent: 'center', alignItems: 'flex-start' }}>
         <div style={col}>
-          <StreamWindow state={state} />
           <DirectorPanel dispatch={dispatch} beatIndex={beatIndex} setBeatIndex={n => { idx.current = n; setBeatIndex(n); }} auto={auto} onAuto={start} onStop={stop} />
         </div>
-        <div style={{ ...col, flex: '0 0 390px', height: 760, border: `3px solid #3a3a3a`, borderRadius: 40, overflow: 'hidden', background: T.bg }}>
-          <FanPhone state={state} dispatch={dispatch} />
+        <div style={{ ...col, flex: '0 0 420px', height: 'min(800px, calc(100vh - 110px))', border: `3px solid #3a3a3a`, borderRadius: 40, overflow: 'hidden', background: T.bg }}>
+          <TwoScreen state={state} dispatch={dispatch} />
         </div>
         <div style={col}>
           <StaffPane state={state} dispatch={dispatch} />
