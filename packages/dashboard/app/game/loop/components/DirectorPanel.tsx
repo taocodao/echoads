@@ -2,6 +2,8 @@ import { T } from '../lib/theme';
 import type { Action } from '../lib/types';
 import { BEATS } from '../lib/runOfShow';
 import { cfg, makeToken } from '../lib/useLoop';
+import { setVoice, speak, voiceOn } from '../lib/narrator';
+import { useEffect, useState } from 'react';
 import { card, ghost, label, primary } from './ui';
 
 interface Props {
@@ -11,7 +13,9 @@ interface Props {
 }
 
 export function DirectorPanel({ dispatch, beatIndex, setBeatIndex, auto, onAuto, onStop }: Props) {
-  const run = (i: number) => { BEATS[i].actions().forEach(dispatch); setBeatIndex(Math.min(i + 1, BEATS.length)); };
+  const [voice, setV] = useState(true);
+  useEffect(() => { setV(voiceOn()); }, []);
+  const run = (i: number) => { BEATS[i].actions().forEach(dispatch); void speak(i); setBeatIndex(Math.min(i + 1, BEATS.length)); };
   const done = beatIndex >= BEATS.length;
   return (
     <div style={{ ...card, marginBottom: 0 }}>
@@ -22,6 +26,7 @@ export function DirectorPanel({ dispatch, beatIndex, setBeatIndex, auto, onAuto,
       <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
         {!auto ? <button style={ghost} onClick={onAuto}>Run all</button> : <button style={ghost} onClick={onStop}>Stop</button>}
         <button style={ghost} onClick={() => dispatch({ type: 'final', branch: 'loss', token: makeToken(cfg.morning.merchant) })}>Final: loss</button>
+        <button style={ghost} aria-pressed={voice} onClick={() => { setVoice(!voice); setV(!voice); }}>{voice ? 'Voice over: on' : 'Voice over: off'}</button>
         <button style={ghost} onClick={() => { dispatch({ type: 'reset' }); setBeatIndex(0); }}>Reset</button>
       </div>
       <ol style={{ margin: 0, paddingLeft: 20, color: T.muted, fontSize: 13, lineHeight: 1.7 }}>

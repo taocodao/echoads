@@ -4,6 +4,7 @@ import { IPhoneFrame } from '../components/IPhoneFrame';
 import { T } from './lib/theme';
 import { useLoop } from './lib/useLoop';
 import { BEATS } from './lib/runOfShow';
+import { speak, stopVoice } from './lib/narrator';
 import { SampleBanner } from './components/SampleBanner';
 import { StreamWindow } from './components/StreamWindow';
 import { DirectorPanel } from './components/DirectorPanel';
@@ -20,15 +21,21 @@ export default function LoopPage() {
   const [auto, setAuto] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const idx = useRef(0);
+  const runId = useRef(0);
 
-  const stop = useCallback(() => { setAuto(false); if (timer.current) clearTimeout(timer.current); timer.current = null; }, []);
+  const stop = useCallback(() => { runId.current += 1; stopVoice(); setAuto(false); if (timer.current) clearTimeout(timer.current); timer.current = null; }, []);
   const step = useCallback(() => {
     if (idx.current >= BEATS.length) { setAuto(false); return; }
-    const b = BEATS[idx.current];
+    const i = idx.current;
+    const b = BEATS[i];
     b.actions().forEach(dispatch);
     idx.current += 1;
     setBeatIndex(idx.current);
-    timer.current = setTimeout(step, b.delay);
+    const gen = ++runId.current;
+    void speak(i).then(() => {
+      if (gen !== runId.current) return;
+      timer.current = setTimeout(step, Math.min(b.delay, 1200) + 500);
+    });
   }, [dispatch]);
   const start = useCallback(() => {
     dispatch({ type: 'reset' });
