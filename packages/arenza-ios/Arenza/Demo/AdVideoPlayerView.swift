@@ -55,6 +55,10 @@ final class AdVideoPlayerViewModel: ObservableObject {
         }.store(in: &cancellables)
     }
 
+    func setPaused(_ paused: Bool) {
+        if paused { player?.pause() } else if isReady { player?.play() }
+    }
+
     func cleanup() {
         if let obs = timeObserver { player?.removeTimeObserver(obs) }
         timeObserver = nil
@@ -74,6 +78,7 @@ struct AdVideoPlayerView: View {
     @StateObject private var vm = AdVideoPlayerViewModel()
     let ad: AdCreative
     @Binding var progress: Double
+    var paused: Bool = false
     let onEnded: () -> Void
 
     var body: some View {
@@ -93,6 +98,7 @@ struct AdVideoPlayerView: View {
             }
         }
         .onChange(of: vm.progress) { p in progress = p }
+        .onChange(of: paused) { p in vm.setPaused(p) }
         .onAppear {
             if let url = ad.videoURL {
                 vm.load(url: url, onEnded: onEnded)

@@ -23,7 +23,7 @@ enum ViewerSegment: Int, Codable, CaseIterable {
         switch self {
         case .premiumSportsFanatic:     return "Premium Sports Fanatic"
         case .liveEventEnthusiast:      return "Live Event Enthusiast"
-        case .sportsBettor:             return "Sports Bettor"
+        case .sportsBettor:             return "Prediction Fan"
         case .sportsCommerceBuyer:      return "Sports Commerce Buyer"
         case .casualSportsFan:          return "Casual Sports Fan"
         case .multiSportSuperfan:       return "Multi-Sport Superfan"

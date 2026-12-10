@@ -67,7 +67,7 @@ struct BetsTab: View {
                 .foregroundColor(G.faint)
                 .tracking(1.2)
 
-            ForEach(["Nike", "Pepsi", "DraftKings"], id: \.self) { brand in
+            ForEach(["Nike", "Pepsi", "Gatorade"], id: \.self) { brand in
                 HStack(spacing: 8) {
                     Text("🎯").font(.system(size: 14))
                     VStack(alignment: .leading, spacing: 1) {
@@ -129,7 +129,7 @@ struct PredictionCardView: View {
                             Text(opt.emoji).font(.system(size: 20))
                             Text(opt.label)
                                 .font(.system(size: 12, weight: .bold))
-                            Text(opt.odds)
+                            Text("")
                                 .font(.system(size: 11, weight: .medium, design: .monospaced))
                                 .foregroundColor(isCorrect ? G.green : isWrong ? G.red : isPicked ? G.orange : G.muted)
                         }
@@ -475,7 +475,7 @@ struct ProfileTab: View {
                     Text("\(ad.brand) — \(ad.tagline)")
                         .font(.system(size: 13, weight: .bold))
                         .foregroundColor(G.text)
-                    Text("$\(ad.cpm) CPM · Won OpenRTB auction")
+                    Text("Local sponsor")
                         .font(.system(size: 10))
                         .foregroundColor(ad.color)
                 }
@@ -504,7 +504,7 @@ struct ProfileTab: View {
                 revenueMetric(String(format: "$%.3f", engine.sessionRevenue), label: "Revenue", color: G.green)
                 Divider().frame(height: 40).background(G.border)
                 let avgCPM = engine.adsServed > 0 ? engine.sessionRevenue * 1000 / Double(engine.adsServed) : 0
-                revenueMetric(engine.adsServed > 0 ? "$\(Int(avgCPM))" : "—", label: "Avg CPM", color: G.teal)
+                revenueMetric(String(engine.adsServed), label: "Delivered", color: G.teal)
             }
         }
         .surfaceCard()

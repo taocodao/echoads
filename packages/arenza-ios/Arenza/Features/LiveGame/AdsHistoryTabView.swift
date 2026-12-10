@@ -40,13 +40,13 @@ struct AdsHistoryTabView: View {
 
             // Section header
             HStack {
-                Text("📺 Ad History")
+                Text("📺 Sponsor History")
                     .font(.system(size: 10, weight: .black))
                     .foregroundColor(Color(arenza: "#8892b0"))
                     .textCase(.uppercase)
                     .tracking(0.8)
                 Spacer()
-                Text("PoD Verified")
+                Text("Delivered")
                     .font(.system(size: 9, weight: .bold))
                     .foregroundColor(Color(arenza: "#22c55e"))
             }
@@ -87,7 +87,7 @@ struct AdsHistoryTabView: View {
                     Text(ad.brand)
                         .font(.system(size: 12, weight: .black))
                         .foregroundColor(Color(arenza: "#f0f2ff"))
-                    Text("$\(ad.cpm) CPM")
+                    Text("Local sponsor")
                         .font(.system(size: 9, weight: .bold))
                         .foregroundColor(Color(arenza: "#22c55e"))
                         .padding(.horizontal, 5).padding(.vertical, 2)

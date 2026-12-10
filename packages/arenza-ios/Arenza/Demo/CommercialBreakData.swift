@@ -117,11 +117,11 @@ let AD_OLDRAM = AdCreative(
 // MARK: - Commercial Break Schedule (mirrors web demo exactly)
 
 let COMMERCIAL_BREAKS: [CommercialBreak] = [
-    CommercialBreak(id: "break-1", triggerAt: 15,  label: "Commercial Break", ads: [AD_ROOFTOP_1]),
-    CommercialBreak(id: "break-2", triggerAt: 50,  label: "Commercial Break", ads: [AD_AJWARD]),
-    CommercialBreak(id: "break-3", triggerAt: 95,  label: "Commercial Break", ads: [AD_ROCCOS_1]),
-    CommercialBreak(id: "break-4", triggerAt: 140, label: "Commercial Break", ads: [AD_BONSAI]),
-    CommercialBreak(id: "break-5", triggerAt: 190, label: "Commercial Break", ads: [AD_OLDRAM]),
-    CommercialBreak(id: "break-6", triggerAt: 235, label: "Commercial Break", ads: [AD_ROOFTOP_2]),
-    CommercialBreak(id: "break-7", triggerAt: 280, label: "Commercial Break", ads: [AD_ROCCOS_2]),
+    CommercialBreak(id: "break-1", triggerAt: 40,  label: "Commercial Break", ads: [AD_ROOFTOP_1]),
+    CommercialBreak(id: "break-2", triggerAt: 115,  label: "Commercial Break", ads: [AD_AJWARD]),
+    CommercialBreak(id: "break-3", triggerAt: 340,  label: "Commercial Break", ads: [AD_ROCCOS_1]),
+    CommercialBreak(id: "break-4", triggerAt: 265, label: "Commercial Break", ads: [AD_BONSAI]),
+    CommercialBreak(id: "break-5", triggerAt: 340, label: "Commercial Break", ads: [AD_OLDRAM]),
+    CommercialBreak(id: "break-6", triggerAt: 415, label: "Commercial Break", ads: [AD_ROOFTOP_2]),
+    CommercialBreak(id: "break-7", triggerAt: 490, label: "Commercial Break", ads: [AD_ROCCOS_2]),
 ]

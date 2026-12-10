@@ -139,12 +139,12 @@ extension MatchTimeline {
             MatchEvent(at: 235, type: .timeout, data: .init(description: "Eagles call timeout — 2 remaining", emoji: "⏸️", bingoLabel: "Timeout Called")),
 
             // Prediction at :285
-            MatchEvent(at: 285, type: .prediction, data: .init(question: "Next play outcome?", options: ["1st Down", "Incomplete", "Penalty"], correctIndex: 2, pointReward: 100, durationSec: 15)),
+            MatchEvent(at: 305, type: .prediction, data: .init(question: "Next play outcome?", options: ["1st Down", "Incomplete", "Penalty"], correctIndex: 2, pointReward: 100, durationSec: 25)),
 
             // Chat messages
             MatchEvent(at: 10,  type: .chat, data: .init(chatUser: "🦅 PhillyFan", chatText: "Let's GOOOO Birds!! 🔥")),
             MatchEvent(at: 108, type: .chat, data: .init(chatUser: "🦅 PhillyFan", chatText: "AJ BROWN IS UNSTOPPABLE 🏈🎉")),
-            MatchEvent(at: 112, type: .chat, data: .init(chatUser: "🎯 BetKing", chatText: "Eagles TD! +150 pts! 🔥")),
+            MatchEvent(at: 112, type: .chat, data: .init(chatUser: "🎯 FanKing", chatText: "Eagles TD! +150 pts! 🔥")),
 
             // Quarter change
             MatchEvent(at: 390, type: .quarterChange, data: .init(description: "END OF Q3 — Eagles lead heading into the 4th", emoji: "🏟️", newQuarter: 4)),
@@ -152,14 +152,14 @@ extension MatchTimeline {
             // Late game
             MatchEvent(at: 330, type: .play, data: .init(description: "INTERCEPTION! Eagles #24 Slay picks off Fields!", emoji: "🙌", bingoLabel: "Interception")),
             MatchEvent(at: 360, type: .score, data: .init(description: "TOUCHDOWN! Eagles #82 Smith — 6-yard TD grab", emoji: "🏈", bingoLabel: "Touchdown", homeScoreDelta: 7)),
-            MatchEvent(at: 440, type: .prediction, data: .init(question: "Eagles score before end of Q3?", options: ["Yes", "No"], correctIndex: 0, pointReward: 175, durationSec: 20)),
+            MatchEvent(at: 452, type: .prediction, data: .init(question: "Eagles score before end of Q3?", options: ["Yes", "No"], correctIndex: 0, pointReward: 175, durationSec: 16)),
             MatchEvent(at: 490, type: .play, data: .init(description: "Hurts scrambles for 18 yards!", emoji: "🏃", bingoLabel: "QB Scramble")),
             MatchEvent(at: 510, type: .score, data: .init(description: "TOUCHDOWN EAGLES! Hurts sneaks in from the 1!", emoji: "🏈", bingoLabel: "Touchdown", homeScoreDelta: 7)),
             MatchEvent(at: 565, type: .score, data: .init(description: "Bears TD — garbage time score", emoji: "🏈", bingoLabel: "Touchdown", awayScoreDelta: 7)),
             MatchEvent(at: 590, type: .play, data: .init(description: "FINAL: Eagles 35 — Bears 20. Eagles improve to 9-2!", emoji: "🎉")),
 
             // Trivia at :350
-            MatchEvent(at: 350, type: .trivia, data: .init(triviaPack: "bears_history", questionIndex: 0)),
+            MatchEvent(at: 375, type: .trivia, data: .init(triviaPack: "bears_history", questionIndex: 0)),
 
             // Sponsor quiz at :470
             MatchEvent(at: 470, type: .sponsorQuiz, data: .init(sponsorId: "dominos")),

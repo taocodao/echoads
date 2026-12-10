@@ -49,6 +49,11 @@ struct LiveGameView: View {
 
     @State private var activeTab: LiveTab = .predict
     @State private var tabUserInteracted = false
+    // Ad break pauses when the viewer taps a tab, and resumes after a short idle period
+    @State private var adSuspended = false
+    @State private var adResumeIn = 12
+    @State private var lastTouch = Date()
+    private let resumeTicker = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
     @State private var autoCycleTimer: Timer?
 
     // Ad break state
@@ -282,15 +287,43 @@ struct LiveGameView: View {
     private var bottomPanel: some View {
         VStack(spacing: 0) {
             TemporalStatusBanner()
+            if currentAd != nil && adSuspended {
+                HStack(spacing: 8) {
+                    Text("Sponsor break paused. Resumes in \(adResumeIn)s.")
+                        .font(.system(size: 10)).foregroundColor(T.muted)
+                    Spacer()
+                    Button("Resume now") { adSuspended = false }
+                        .font(.system(size: 10, weight: .bold)).foregroundColor(T.text)
+                        .padding(.horizontal, 10).padding(.vertical, 2)
+                        .overlay(Capsule().stroke(Color.white.opacity(0.2), lineWidth: 1))
+                }
+                .padding(.horizontal, 14).padding(.vertical, 5)
+                .background(Color.white.opacity(0.04))
+            }
             if let ad = currentAd {
+                // The ad zone stays in the view tree while paused so the video keeps its place
                 inlineAdZone(ad: ad)
-                    .frame(maxHeight: .infinity)
-            } else {
+                    .frame(maxHeight: adSuspended ? 0 : .infinity)
+                    .opacity(adSuspended ? 0 : 1)
+                    .clipped()
+                    .allowsHitTesting(!adSuspended)
+            }
+            if currentAd == nil || adSuspended {
                 tabContent.frame(maxHeight: .infinity)
+                    .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in lastTouch = Date() })
             }
             liveTabBar
         }
         .background(T.bg)
+        .onReceive(resumeTicker) { _ in
+            guard adSuspended else { return }
+            let left = 12 - Int(Date().timeIntervalSince(lastTouch))
+            adResumeIn = max(left, 0)
+            if left <= 0 { adSuspended = false }
+        }
+        .onChange(of: currentAd == nil) { gone in
+            if gone { adSuspended = false }
+        }
     }
 
     // MARK: - Inline Ad Zone
@@ -305,7 +338,7 @@ struct LiveGameView: View {
                     .font(.system(size: 9, weight: .black))
                     .foregroundColor(Color.white.opacity(0.6)).tracking(1.2)
                 Spacer()
-                Text("$\(ad.cpm) CPM · \(ad.durationSec)s")
+                Text("Local sponsor · \(ad.durationSec)s")
                     .font(.system(size: 9)).foregroundColor(T.muted)
             }
             .padding(.horizontal, 14).padding(.vertical, 6)
@@ -326,7 +359,7 @@ struct LiveGameView: View {
             // Ad video player
             ZStack {
                 if let videoURL = ad.videoURL {
-                    AdVideoPlayerView(ad: ad, progress: $adProgress) {
+                    AdVideoPlayerView(ad: ad, progress: $adProgress, paused: adSuspended) {
                         // video.ended — matches web demo exactly
                         adProgress = 1.0
                         let tx = "0x" + String((0..<16).map { _ in "0123456789abcdef".randomElement()! })
@@ -372,11 +405,11 @@ struct LiveGameView: View {
                         .ignoresSafeArea()
                     VStack(spacing: 6) {
                         Text("✅").font(.system(size: 32))
-                        Text("Proof-of-Delivery Verified")
+                        Text("Ad Delivered")
                             .font(.system(size: 13, weight: .black)).foregroundColor(T.green)
-                        Text("\(ad.brand) · $\(ad.cpm) CPM")
+                        Text("\(ad.brand)")
                             .font(.system(size: 11)).foregroundColor(Color.white.opacity(0.7))
-                        Text(podTxHash)
+                        Text("Receipt " + String(podTxHash.dropFirst(2).prefix(8)).uppercased())
                             .font(.system(size: 9, design: .monospaced)).foregroundColor(T.teal).tracking(0.5)
                         Text("+10 Arenza Points earned")
                             .font(.system(size: 9)).foregroundColor(T.muted)
@@ -648,6 +681,8 @@ struct LiveGameView: View {
     }
 
     private func onUserTabTap() {
+        lastTouch = Date()
+        if currentAd != nil { adResumeIn = 12; adSuspended = true }
         tabUserInteracted = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 60) { tabUserInteracted = false }
     }
