@@ -381,7 +381,33 @@ export default function GamePage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [predictionId]);
 
-  const [adHint, setAdHint] = useState(false);
+  // Ad break pauses when the viewer taps a tab, and resumes after a short idle period
+  const AD_IDLE_RESUME_SEC = 12;
+  const [adSuspended, setAdSuspended] = useState(false);
+  const [adResumeIn, setAdResumeIn] = useState(AD_IDLE_RESUME_SEC);
+  const lastTouchRef = useRef(0);
+  const touchPhone = () => { lastTouchRef.current = Date.now(); };
+
+  useEffect(() => { if (!currentAdBreak) setAdSuspended(false); }, [currentAdBreak]);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const v = adVideoRef.current;
+      if (!v) return;
+      if (adSuspended) v.pause(); else v.play().catch(() => {});
+    }, 150);
+    return () => clearTimeout(t);
+  }, [adSuspended, currentAdBreak]);
+
+  useEffect(() => {
+    if (!adSuspended) return;
+    const id = setInterval(() => {
+      const left = AD_IDLE_RESUME_SEC - Math.floor((Date.now() - lastTouchRef.current) / 1000);
+      setAdResumeIn(Math.max(left, 0));
+      if (left <= 0) setAdSuspended(false);
+    }, 500);
+    return () => clearInterval(id);
+  }, [adSuspended]);
 
   /** Used by the Interactive Guide: jump the phone to the tab being explained */
   const onGuideSelect = (t: TabKey) => {
@@ -391,10 +417,8 @@ export default function GamePage() {
   };
 
   const onTabClick = (t: TabKey) => {
-    if (currentAdBreak) {
-      setAdHint(true);
-      setTimeout(() => setAdHint(false), 3500);
-    }
+    touchPhone();
+    if (currentAdBreak) { setAdResumeIn(AD_IDLE_RESUME_SEC); setAdSuspended(true); }
     setTab(t);
     setTabUserInteracted(true);
     profileEngine.recordTabVisit(t);
@@ -507,12 +531,6 @@ export default function GamePage() {
       {/* ══ BOTTOM: Ad Zone (L-band) or Interactive Tabs ══════════════════ */}
       <div style={{ flex: '1 1 55%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
 
-        {adHint && (
-          <div role="status" style={{ position: 'fixed', top: 70, left: '50%', transform: 'translateX(-50%)', background: 'rgba(20,26,40,0.95)', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', padding: '8px 16px', borderRadius: 999, fontSize: 12, fontWeight: 700, zIndex: 999, whiteSpace: 'nowrap' }}>
-            Sponsor break playing. Your tab opens when it ends.
-          </div>
-        )}
-
         {/* Share toast */}
         {shareToast && (
           <div style={{ position: 'fixed', top: 70, left: '50%', transform: 'translateX(-50%)', background: T.green, color: '#fff', padding: '8px 18px', borderRadius: 999, fontSize: 13, fontWeight: 700, zIndex: 999 }}>
@@ -521,8 +539,8 @@ export default function GamePage() {
         )}
 
         {/* ── INLINE AD UNIT (website-style, bottom zone only) ────────────── */}
-        {currentAdBreak ? (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: T.bg }}>
+        {currentAdBreak && (
+          <div style={{ flex: 1, display: adSuspended ? 'none' : 'flex', flexDirection: 'column', overflow: 'hidden', background: T.bg }}>
 
             {/* Ad header bar */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 14px 4px', background: T.surface, borderBottom: `1px solid ${T.border}` }}>
@@ -664,10 +682,17 @@ export default function GamePage() {
               </div>
             </div>
           </div>
-        ) : (
-          /* ── INTERACTIVE TABS (shown when no ad is playing) ─────────────── */
+        )}
+        {(!currentAdBreak || adSuspended) && (
+          /* ── INTERACTIVE TABS (shown when no ad is playing, or while the ad is paused) ── */
           <>
-            <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+            {adSuspended && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 14px', background: T.surface, borderBottom: `1px solid ${T.border}`, fontSize: 10, color: T.muted }}>
+                <span style={{ flex: 1 }}>Sponsor break paused. Resumes in {adResumeIn}s.</span>
+                <button onClick={() => setAdSuspended(false)} style={{ background: 'transparent', border: `1px solid ${T.border}`, borderRadius: 999, color: T.text, fontSize: 10, fontWeight: 700, padding: '2px 10px', cursor: 'pointer' }}>Resume now</button>
+              </div>
+            )}
+            <div onPointerDown={touchPhone} onScroll={touchPhone} style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
               {tab === 'predict'  && <WebPredictionAd g={g} onInteract={() => { setTabUserInteracted(true); }} onPredictionPick={(correct: boolean) => profileEngine.recordPredictionPick(correct)} />}
               {tab === 'bingo'    && <WebBingoAd g={g} onInteract={() => { setTabUserInteracted(true); profileEngine.recordBingoMark(g.bingoLines); }} />}
               {tab === 'scratch'  && <WebScratchAd scratchRevealed={scratchRevealed} revealScratch={revealScratch} couponCode={couponCode} copied={copied} setCopied={setCopied} onInteract={(win: boolean) => { setTabUserInteracted(true); profileEngine.recordScratch(win); }} />}
