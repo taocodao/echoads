@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { REDEMPTION_CATALOG, type RedemptionItem } from '../lib/sharedTypes';
 import { MemberQRCard } from './MemberQRCard';
+import { LocalPassFlow } from './LocalPassFlow';
 
 const T = {
   bg: '#0d0f14', surface: '#141720', surface2: '#1a1e2a',
@@ -21,6 +22,7 @@ interface WalletTabProps {
 }
 
 const SECTIONS = [
+  { key: 'pass' as const,    label: '🎫 Pass'     },
   { key: 'qr' as const,      label: '📲 My QR'    },
   { key: 'points' as const,  label: '🎟 Redeem'   },
   { key: 'coupons' as const, label: '🏷 Coupons'  },
@@ -30,7 +32,7 @@ type Section = typeof SECTIONS[number]['key'];
 
 export function WalletTab({ points, claimedCoupons, joinedClubs }: WalletTabProps) {
   const [redeemedIds, setRedeemedIds] = useState<Set<string>>(new Set());
-  const [activeSection, setActiveSection] = useState<Section>('qr');
+  const [activeSection, setActiveSection] = useState<Section>('pass');
 
   const handleRedeem = (item: RedemptionItem) => {
     if (points < item.pointsCost || redeemedIds.has(item.id)) return;
@@ -70,7 +72,7 @@ export function WalletTab({ points, claimedCoupons, joinedClubs }: WalletTabProp
       </div>
 
       {/* Section tabs */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 4 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4 }}>
         {SECTIONS.map(s => (
           <button key={s.key} onClick={() => setActiveSection(s.key)} style={{
             padding: '6px 2px', borderRadius: 8, fontSize: 9, fontWeight: 700,
@@ -80,6 +82,9 @@ export function WalletTab({ points, claimedCoupons, joinedClubs }: WalletTabProp
           }}>{s.label}</button>
         ))}
       </div>
+
+      {/* ── Local Pass (claim, Wallet, counter, confirm) ── */}
+      {activeSection === 'pass' && <LocalPassFlow />}
 
       {/* ── QR Member Card ── */}
       {activeSection === 'qr' && (

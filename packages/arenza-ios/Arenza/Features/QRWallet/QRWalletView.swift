@@ -10,11 +10,12 @@ import SwiftUI
 struct QRWalletView: View {
     @StateObject private var wallet  = QRWalletService.shared
     @StateObject private var svc     = MembershipService.shared
-    @State private var activeTab: WalletSection = .qr
+    @State private var activeTab: WalletSection = .pass
     @State private var selectedCard: MemberCard? = nil
     @State private var selectedReward: SpinReward? = nil
 
     enum WalletSection: String, CaseIterable {
+        case pass    = "🎫 Pass"
         case qr      = "📲 My QR"
         case redeem  = "🎟 Redeem"
         case coupons = "🏷 Coupons"
@@ -32,6 +33,7 @@ struct QRWalletView: View {
                     ScrollView {
                         VStack(spacing: 14) {
                             switch activeTab {
+                            case .pass:    LocalPassFlowView().padding(.top, 4)
                             case .qr:      MembershipQRView().padding(.top, 4)
                             case .redeem:  redeemSection
                             case .coupons: couponsSection
