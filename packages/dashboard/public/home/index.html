@@ -116,7 +116,8 @@
           </div>
           <div class="vid" aria-hidden="true">
             <span hidden><span id="clockWrap">Q3 <b id="clock">8:44</b></span></span>
-            <video class="vid-video" src="https://lavcma6duvpplftv.public.blob.vercel-storage.com/NFL%20video%20clips%20for%20demo.mp4" autoplay muted loop playsinline preload="auto" poster="/home/assets/hero-bar.jpg"></video>
+            <video class="vid-video" id="heroLoop" src="/home/assets/hero-loop.mp4" autoplay muted loop playsinline preload="metadata" poster="/home/assets/hero-bar.jpg"></video>
+            <script>(function(){var v=document.getElementById("heroLoop");if(!v)return;var c=navigator.connection||{};if(c.saveData||/(^|-)2g$|3g/.test(c.effectiveType||"")){v.removeAttribute("autoplay");v.preload="none";v.pause();return}if("IntersectionObserver"in window){new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){v.play().catch(function(){})}else{v.pause()}})}).observe(v)}})();</script>
             <span class="vid-tag">STREAM UNTOUCHED</span>
           </div>
 
