@@ -17,7 +17,7 @@ function QrSlate() {
   );
 }
 
-const VIDEO_URL = 'https://lavcma6duvpplftv.public.blob.vercel-storage.com/NFL%20video%20clips%20for%20demo.mp4';
+const VIDEO_URL = '/game/media/football-loop.mp4';
 
 // Top screen: the same stream clip as /game. The phone sits under it as the second screen.
 export interface Caption { n: number; total: number; title: string; text: string }
@@ -26,7 +26,7 @@ export function StreamWindow({ state, caption }: { state: LoopState; caption: Ca
   const [muted, setMuted] = useState(true);
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%', background: '#000', overflow: 'hidden', color: T.text }}>
-      <video src={VIDEO_URL} autoPlay playsInline loop muted={muted} preload="auto" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      <video src={VIDEO_URL} autoPlay playsInline loop muted={muted} preload="auto" poster="/game/media/football-poster.jpg" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
       <div style={{ position: 'absolute', top: 8, left: 8, background: 'rgba(0,0,0,.65)', borderRadius: 8, padding: '3px 8px', fontSize: 12, fontWeight: 800 }}>{caption ? `Step ${caption.n} of ${caption.total}: ${caption.title}` : 'Top screen: the stream'}</div>
       <button onClick={() => setMuted(m => !m)} aria-label={muted ? 'Turn stream sound on' : 'Turn stream sound off'}
         style={{ position: 'absolute', top: 8, right: 8, minHeight: 44, minWidth: 44, borderRadius: 22, border: 'none', background: 'rgba(0,0,0,.65)', color: T.text, fontWeight: 800, cursor: 'pointer', padding: '0 12px' }}>

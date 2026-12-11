@@ -20,7 +20,7 @@ import { usePersistedState } from './lib/usePersistence';
 import type { BusinessListing } from './lib/sharedTypes';
 import { AppGuide } from './components/AppGuide';
 
-const VIDEO_URL = 'https://lavcma6duvpplftv.public.blob.vercel-storage.com/NFL%20video%20clips%20for%20demo.mp4';
+const VIDEO_URL = '/game/media/football-loop.mp4';
 
 // ── Design tokens (from arenza-sports-game HTML mockup) ────────────────────────
 const T = {
@@ -483,6 +483,8 @@ export default function GamePage() {
         <video
           ref={videoRef}
           src={VIDEO_URL}
+          poster="/game/media/football-poster.jpg"
+          preload="auto"
           autoPlay
           playsInline
           loop
@@ -564,6 +566,7 @@ export default function GamePage() {
                 ref={adVideoRef}
                 key={currentAdBreak.id}
                 src={currentAdBreak.videoUrl}
+                preload="auto"
                 playsInline
                 muted
                 controls={false}
