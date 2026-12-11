@@ -591,3 +591,16 @@ html::-webkit-scrollbar { width: 14px; }
 html::-webkit-scrollbar-track { background: #0A0E1A; }
 html::-webkit-scrollbar-thumb { background: #4A5470; border-radius: 8px; border: 3px solid #0A0E1A; min-height: 48px; }
 html::-webkit-scrollbar-thumb:hover { background: #6B7699; }
+
+/* For local businesses */
+.sec-local .local-steps { list-style: none; margin: 28px 0 18px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.sec-local .local-steps li { position: relative; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; }
+.sec-local .local-steps b { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #ff6b35; color: #fff; font-size: 14px; margin-bottom: 10px; }
+.sec-local .local-steps h3 { margin: 0 0 6px; font-size: 18px; }
+.sec-local .local-steps p, .sec-local .local-card p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+.sec-local .local-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.sec-local .local-card { background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.sec-local .local-card h3 { margin: 0 0 6px; font-size: 16.5px; }
+.sec-local .local-note { margin-top: 18px; font-size: 12.5px; color: var(--muted); }
+.sec-local .local-note a { color: #00c9b1; }
+@media (max-width: 860px) { .sec-local .local-steps, .sec-local .local-grid { grid-template-columns: 1fr; } }
