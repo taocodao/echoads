@@ -14,7 +14,7 @@ export type TabKey =
 const TABS: { key: TabKey; icon: string; label: string }[] = [
   { key: 'predict',  icon: '🎯', label: 'Predict'  },
   { key: 'bingo',    icon: '🎲', label: 'Bingo'    },
-  { key: 'scratch',  icon: '🎟', label: 'Scratch'  },
+  { key: 'scratch',  icon: '🎟', label: 'Offers'  },
   { key: 'moreless', icon: '📊', label: 'M/L'      },
   { key: 'market',   icon: '📍', label: 'Local'    },
   { key: 'wallet',   icon: '💳', label: 'Wallet'   },

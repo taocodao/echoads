@@ -431,7 +431,7 @@ export default function GamePage() {
   const SCRATCH_PRIZES = [
     { code: 'DOM-SAVE30', label: '30% Off', desc: '30% off Domino\'s', pts: 300, win: true },
     { code: 'DOM-BROWNIE', label: 'FREE Brownie', desc: 'Free brownie w/ $10 order', pts: 150, win: true },
-    { code: null, label: 'Try Again', desc: null, pts: 25, win: false },
+    { code: 'DOM-COOKIE', label: 'FREE Cookie', desc: 'Free cookie w/ $10 order', pts: 100, win: true },
   ];
 
   const revealScratch = (i: number) => {
@@ -891,7 +891,7 @@ function BingoGrid({ board, lines, onCellClick }: { board: any[]; lines: number;
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
         <div style={{ fontFamily: 'Bebas Neue, sans-serif', fontSize: 13, letterSpacing: '0.3em', color: T.orange }}>B &nbsp; I &nbsp; N &nbsp; G &nbsp; O</div>
-        <div style={{ fontSize: 12, color: T.gold }}>🏆 Lines: {lines} · +500 pts per BINGO!</div>
+        <div style={{ fontSize: 12, color: T.gold }}>🏆 Lines: {lines} · +500 score per BINGO</div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 5 }}>
         {board.map((cell, i) => (
@@ -1003,7 +1003,7 @@ function WebPredictionAd({ g, onInteract, onPredictionPick }: { g: any; onIntera
               {[
                 { label: 'Picks Made', value: g.totalPredictions ?? 0, emoji: '🎯', color: T.orange },
                 { label: 'Correct',    value: g.correctPredictions ?? 0, emoji: '✅', color: T.green },
-                { label: 'Pts Earned', value: g.points ?? 0, emoji: '🏆', color: T.gold },
+                { label: 'Play Score', value: g.points ?? 0, emoji: '🏆', color: T.gold },
               ].map(stat => (
                 <div key={stat.label} style={{
                   background: T.surface2, borderRadius: 8, padding: '8px 6px', textAlign: 'center',
@@ -1060,20 +1060,20 @@ function WebBingoAd({ g, onInteract }: { g: any; onInteract: () => void }) {
           }}>{cell.isFree ? 'FREE' : cell.label}</div>
         ))}
       </div>
-      <div style={{ fontSize: 9, color: T.faint, textAlign: 'center' }}>Tap to mark · +500 pts per BINGO · +25 pts per cell</div>
+      <div style={{ fontSize: 9, color: T.faint, textAlign: 'center' }}>Tap to mark · +500 score per BINGO · +25 score per cell</div>
     </div>
   );
 }
 
-// ── Web Ad Card: Scratch & Win ──────────────────────────────────────────────────
+// ── Web Ad Card: Halftime Offers ──────────────────────────────────────────────────
 function WebScratchAd({ scratchRevealed, revealScratch, couponCode, copied, setCopied, onInteract }: any) {
   const prizes = [
-    { label: '30% Off', win: true }, { label: 'FREE Brownie', win: true }, { label: 'Try Again', win: false }
+    { label: '30% Off', win: true }, { label: 'FREE Brownie', win: true }, { label: 'FREE Cookie', win: true }
   ];
   return (
     <div style={{ height: '100%', overflowY: 'auto', padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: 11, fontWeight: 700, color: T.orange }}>🎟️ Halftime Scratch</span>
+        <span style={{ fontSize: 11, fontWeight: 700, color: T.orange }}>🎟️ Halftime Offers</span>
         <span style={{ fontSize: 9, color: T.orange, fontWeight: 700 }}>🍕 Domino&apos;s</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 6 }}>
@@ -1099,7 +1099,7 @@ function WebScratchAd({ scratchRevealed, revealScratch, couponCode, copied, setC
             ) : (
               <>
                 <div style={{ fontSize: 20 }}>🎟️</div>
-                <div style={{ fontSize: 9, color: T.muted, fontWeight: 600 }}>TAP TO SCRATCH</div>
+                <div style={{ fontSize: 9, color: T.muted, fontWeight: 600 }}>TAP TO REVEAL</div>
               </>
             )}
           </div>
@@ -1155,7 +1155,7 @@ function WebMoreLessAd({ mlPlayers, mlPicks, setMlPicks, mlSubmitted, setMlSubmi
         ))}
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 }}>
-        <span style={{ fontSize: 10, color: T.muted }}>Picks: {pickCount}/4 {mlMaxWin > 0 && `· Win +${mlMaxWin} pts`}</span>
+        <span style={{ fontSize: 10, color: T.muted }}>Picks: {pickCount}/4 {mlMaxWin > 0 && `· +${mlMaxWin} score`}</span>
         <button disabled={pickCount < 2 || mlSubmitted} onClick={() => { setMlSubmitted(true); onInteract(); setTimeout(()=>setMlSubmitted(false), 5000); }} style={{
           padding: '6px 14px', borderRadius: 999, fontSize: 11, fontWeight: 700, border: 'none', cursor: pickCount < 2 || mlSubmitted ? 'default' : 'pointer',
           background: mlSubmitted ? `${T.green}22` : pickCount >= 2 ? T.green : T.surface2,

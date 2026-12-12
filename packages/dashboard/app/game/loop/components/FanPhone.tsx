@@ -130,7 +130,7 @@ function OffersTab({ state, dispatch }: P) {
         <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
           {cfg.ladder.map((p, i) => <div key={p} style={{ flex: 1, textAlign: 'center', padding: '6px 0', borderRadius: 8, fontWeight: 800, fontSize: 13, background: i <= state.ladderStep ? T.teal : T.surface2, transition: 'background .5s', color: i <= state.ladderStep ? '#04211d' : T.muted }}>{p}%</div>)}
         </div>
-        <div style={{ color: T.muted, fontSize: 13, marginTop: 6 }}>Two quick tasks raise the offer. It tops out at {cfg.ladder[cfg.ladder.length - 1]} percent.</div>
+        <div style={{ color: T.muted, fontSize: 13, marginTop: 6 }}>Two quick tasks raise the offer. It tops out at {cfg.ladder[cfg.ladder.length - 1]} percent. A higher Local Pass level starts the ladder higher, and it is the same for every fan at that level, win or lose.</div>
       </div>
       {!open && <div style={{ color: T.muted, fontSize: 14 }}>Tasks appear at the next sponsor break.</div>}
       {open && cfg.tasks.map(t => {
@@ -258,7 +258,7 @@ export function FanPhone({ state, dispatch, forceTab }: P & { forceTab?: { tab: 
             {!state.joined ? (
               <>
                 <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 6 }}>Scan the code on the stream</div>
-                <div style={{ color: T.muted, marginBottom: 12 }}>No download. Your phone becomes the second window.</div>
+                <div style={{ color: T.muted, marginBottom: 12 }}>Scan once and your phone becomes the second window.</div>
                 <div aria-hidden style={{ position: 'relative', height: 96, margin: '0 auto 12px', width: 96, border: `2px dashed ${T.orange}`, borderRadius: 12, overflow: 'hidden' }}>
                   <div style={{ position: 'absolute', left: 0, right: 0, height: 3, background: T.orange, boxShadow: `0 0 8px ${T.orange}`, animation: 'loopScan 1.4s linear infinite alternate' }} />
                 </div>

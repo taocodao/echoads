@@ -76,11 +76,13 @@ export function LocalPassFlow() {
         <div style={{ fontSize: 13, fontWeight: 800, color: s.used ? T.faint : T.text, textDecoration: s.used ? 'line-through' : 'none' }}>{OFFER.text}</div>
         <div style={{ fontSize: 10, color: T.muted }}>{OFFER.biz}{s.used ? ' · Used' : ''}</div>
         <div style={{ display: 'flex', gap: 4, marginTop: 8 }}>
-          {Array.from({ length: 9 }).map((_, i) => (
-            <div key={i} style={{ flex: 1, height: 14, borderRadius: 4, background: i < s.stamps ? T.teal : 'rgba(255,255,255,0.08)' }} />
+          {Array.from({ length: 10 }).map((_, i) => (
+            <div key={i} style={{ flex: 1, height: 14, borderRadius: 4, background: i < s.stamps + 2 ? T.teal : 'rgba(255,255,255,0.08)', outline: (i === 2 || i === 5 || i === 9) ? `1px solid ${T.orange}` : 'none' }} />
           ))}
         </div>
-        <div style={{ fontSize: 9, color: T.muted, marginTop: 3 }}>{s.stamps}/9 visits</div>
+        <div style={{ fontSize: 9, color: T.muted, marginTop: 3 }}>
+          {s.stamps + 2} visit points · {s.stamps + 2 >= 10 ? 'Gold' : s.stamps + 2 >= 6 ? 'Silver' : s.stamps + 2 >= 3 ? 'Bronze' : 'Starter'}. Next reward at {s.stamps + 2 < 3 ? '3 points: a free small item' : s.stamps + 2 < 6 ? '6 points: a better item' : s.stamps + 2 < 10 ? '10 points: a free entree' : 'Gold: all rewards unlocked'}
+        </div>
         <div style={{ display: 'flex', justifyContent: 'center', marginTop: 10 }}>
           <Qr value={token} size={big ? 170 : 110} />
         </div>
@@ -172,7 +174,7 @@ export function LocalPassFlow() {
       )}
 
       <div style={{ fontSize: 9, color: T.faint, lineHeight: 1.4 }}>
-        The code on the pass holds only a random ID. The server decides what it is worth, and the staff confirm tap is the visit that counts.
+        Points record visits and never buy a chance at a prize. You start with 2 points, each staff-confirmed visit adds 1, and every level is a guaranteed reward. The code on the pass holds only a random ID. The server decides what it is worth, and the staff confirm tap is the visit that counts.
       </div>
 
       {toast && (

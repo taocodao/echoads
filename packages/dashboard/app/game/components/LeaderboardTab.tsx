@@ -137,7 +137,7 @@ export function LeaderboardTab({ userPoints }: LeaderboardTabProps) {
         border: `1px solid ${T.orange}33`, borderRadius: 10, textAlign: 'center',
       }}>
         <div style={{ fontSize: 10, fontWeight: 700, color: T.orange, marginBottom: 4 }}>
-          Earn More Points
+          Earn Play Score
         </div>
         <div style={{ fontSize: 9, color: T.muted }}>
           🎯 Correct Pick +100 · 🎲 Bingo Line +150 · 📺 Ad Watch +10 · 🏪 First Visit +200

@@ -43,9 +43,9 @@ const GUIDE_STEPS: GuideStep[] = [
     color: '#f59e0b', zone: 'tabs', tab: 'bingo',
   },
   {
-    id: 'scratch', icon: '🎟', title: 'Scratch Cards',
-    desc: 'Scratch to reveal prizes and coupon codes.',
-    details: 'Sponsored scratch cards let you reveal hidden prizes from local advertisers, discount codes, free items, or bonus points. Each card has a different win rate and prize tier. Winners get coupon codes saved directly to their Wallet.',
+    id: 'scratch', icon: '🎟', title: 'Halftime Offers',
+    desc: 'Tap to reveal a guaranteed offer from a local sponsor.',
+    details: 'Sponsored offer cards let you reveal a guaranteed offer from a local advertiser, such as a discount code or a free item. Every card is a win, and the code is saved to your Wallet to show at the counter.',
     color: '#10b981', zone: 'tabs', tab: 'scratch',
   },
   {
@@ -69,7 +69,7 @@ const GUIDE_STEPS: GuideStep[] = [
   {
     id: 'board', icon: '🏆', title: 'Leaderboard',
     desc: 'Compete against other fans for the top spot.',
-    details: 'Real-time leaderboard ranks all viewers by points earned during the session. Climb the ranks through predictions, bingo lines, scratch wins, and ad engagement. Top performers earn bonus multipliers and exclusive rewards.',
+    details: 'Real-time leaderboard ranks all viewers by points earned during the session. Climb the ranks through predictions, bingo lines, offers claimed, and ad engagement. Your play score is for fun and never buys a chance at a prize. Rewards come from confirmed visits.',
     color: '#fbbf24', zone: 'tabs', tab: 'board',
   },
   {
