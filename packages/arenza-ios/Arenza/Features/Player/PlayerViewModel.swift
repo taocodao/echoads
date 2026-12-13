@@ -1,7 +1,7 @@
 // PlayerViewModel.swift — Arenza
 // Orchestrates: HLS Direct → AVPlayer → AdPodInserter → PoDSubmitter
 // SSAI session is attempted as an async enrichment when the backend is reachable.
-// Engines: ProfileEngine → BidAssembler → PredictionEngine → BettingEngine
+// Engines: ProfileEngine → BidAssembler → PredictionEngine
 
 import Foundation
 import AVFoundation
@@ -27,9 +27,6 @@ final class PlayerViewModel: ObservableObject {
     @Published var activePredictionQuestion: PredictionQuestion?
     @Published var couponUnlock: SponsorCoupon?
 
-    // Phase 3 — Betting overlay
-    @Published var bettingOverlay: BettingOverlayContext?
-
     // MARK: - Dependencies
 
     private let channel: Channel
@@ -43,7 +40,6 @@ final class PlayerViewModel: ObservableObject {
 
     // Engine integrations
     private let predictionEngine = PredictionEngine.shared
-    private let bettingTrigger = BettingMomentTrigger()
     private let signalCollector = SignalCollector.shared
     private let anomalyDetector = AnomalyDetector.shared
     private var cancellables = Set<AnyCancellable>()
@@ -91,7 +87,7 @@ final class PlayerViewModel: ObservableObject {
             print("[Player] AVPlayer created for \(channel.name): \(streamURL)")
         }
 
-        subscribeToPredictionAndBetting()
+        subscribeToPredictionEngine()
         wireAdPodInserter()
     }
 
@@ -109,7 +105,6 @@ final class PlayerViewModel: ObservableObject {
 
         // Connect contextual moments (MoQ relay via WebSocket)
         ContextualMomentService.shared.connect(channelID: channel.id)
-        bettingTrigger.setCurrentEvent(id: channel.id)
         anomalyDetector.onSessionStart()
 
         sessionInfo = "Direct HLS — \(channel.name)"
@@ -311,9 +306,9 @@ final class PlayerViewModel: ObservableObject {
         guard !isInAdBreak, !adPodInserter.isInAdPod else { return }
 
         // Rotate through advertisers for demo variety
-        let advertisers = ["DraftKings", "Nike", "Domino's"]
+        let advertisers = ["Sideline Grill", "Nike", "Domino's"]
         let advertiser = advertisers.randomElement()!
-        let cpm: Double = advertiser == "DraftKings" ? 62.0 : advertiser == "Nike" ? 48.5 : 41.75
+        let cpm: Double = advertiser == "Sideline Grill" ? 62.0 : advertiser == "Nike" ? 48.5 : 41.75
         let slot = AdSlotInfo(
             impressionId: "0x" + UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased().prefix(40),
             advertiser: advertiser,
@@ -371,9 +366,6 @@ final class PlayerViewModel: ObservableObject {
             timestamp: Date(),
             sessionID: session?.sessionId ?? "direct"
         ))
-
-        // Betting overlay opportunity
-        bettingTrigger.onAdBreak(channelID: channel.id)
 
         // EABN for next break
         Task {
@@ -447,7 +439,7 @@ final class PlayerViewModel: ObservableObject {
 
     // MARK: - Engine Subscriptions
 
-    private func subscribeToPredictionAndBetting() {
+    private func subscribeToPredictionEngine() {
         predictionEngine.$activePrediction
             .receive(on: DispatchQueue.main)
             .sink { [weak self] q in self?.activePredictionQuestion = q }
@@ -459,11 +451,6 @@ final class PlayerViewModel: ObservableObject {
                 self?.couponUnlock = coupon
                 DispatchQueue.main.asyncAfter(deadline: .now() + 5) { self?.couponUnlock = nil }
             }
-            .store(in: &cancellables)
-
-        bettingTrigger.$pendingOverlay
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] ctx in self?.bettingOverlay = ctx }
             .store(in: &cancellables)
     }
 }

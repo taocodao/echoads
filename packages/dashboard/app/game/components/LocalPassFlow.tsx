@@ -58,6 +58,8 @@ export function LocalPassFlow() {
   const BRACKETS = [{ label: `$${lo} to $${mid}`, credit: lo }, { label: `$${mid} to $${hi}`, credit: mid }, { label: `$${hi} and up`, credit: hi }];
   const [ready, setReady] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState('');
+  const [firstTime, setFirstTime] = useState<boolean | null>(null);
   const [amount, setAmount] = useState('30');
   useEffect(() => { setProg(loadProgram()); }, []);
   useEffect(() => { setAmount(String(Math.max(1, Math.round(prog.check)))); }, [prog.check]);
@@ -198,11 +200,18 @@ export function LocalPassFlow() {
             <span style={{ fontSize: 14, fontWeight: 800, color: T.text }}>$</span>
             <input inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value.replace(/[^0-9.]/g, '').slice(0, 7))} aria-label="Check subtotal in dollars" style={{ flex: 1, padding: '8px 10px', borderRadius: 8, border: `1px solid ${T.border}`, background: T.surface2, color: T.text, fontSize: 16, fontWeight: 800, fontFamily: 'JetBrains Mono, monospace' }} />
           </div>
-          <div style={{ fontSize: 9, color: T.muted }}>Busy counter? Tap a range instead. It credits the low end.</div>
+          <input value={receipt} onChange={e => setReceipt(e.target.value.replace(/[^0-9A-Za-z-]/g, '').slice(0, 12))} placeholder="Receipt number (matches your till report)" aria-label="Receipt number" style={{ padding: '8px 10px', borderRadius: 8, border: `1px solid ${T.border}`, background: T.surface2, color: T.text, fontSize: 13, fontFamily: 'JetBrains Mono, monospace' }} />
+          <div style={{ fontSize: 10, color: T.muted }}>Is this their first time here?</div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {([['Yes', true], ['No', false]] as const).map(([l, v]) => (
+              <button key={l} style={{ ...ghost, flex: 1, borderColor: firstTime === v ? T.teal : T.border, color: firstTime === v ? T.teal : T.text }} onClick={() => setFirstTime(v)}>{l}</button>
+            ))}
+          </div>
+          <div style={{ fontSize: 9, color: T.muted }}>Busy counter? Tap a range instead. It credits the low end. The receipt number lets the weekly till check match entries to sales, and the first time answer tells the merchant how many new customers the pass brought in. Demo only, nothing is stored.</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 4 }}>
             {BRACKETS.map(b => <button key={b.label} style={ghost} onClick={() => setAmount(String(b.credit))}>{b.label}</button>)}
           </div>
-          <button style={btn(T.teal)} disabled={!(Math.floor(Number(amount)) > 0)} onClick={() => { const d = Math.min(1000, Math.floor(Number(amount))); go(5, { spend: s.spend + d, used: true }); flash(`+${d} points`); }}>Confirm and add {Math.floor(Number(amount)) > 0 ? Math.floor(Number(amount)) : 0} points</button>
+          <button style={btn(T.teal)} disabled={!(Math.floor(Number(amount)) > 0)} onClick={() => { const d = Math.min(1000, Math.floor(Number(amount))); go(5, { spend: s.spend + d, used: true }); flash(`+${d} points`); setReceipt(''); setFirstTime(null); }}>Confirm and add {Math.floor(Number(amount)) > 0 ? Math.floor(Number(amount)) : 0} points</button>
         </div>
       )}
 
@@ -270,7 +279,7 @@ export function LocalPassFlow() {
       )}
 
       <div style={{ fontSize: 9, color: T.faint, lineHeight: 1.4 }}>
-        Points record dollars spent and never buy a chance at a prize. You start with {STARTER} points. Each confirmed dollar adds 1, and every level is a guaranteed reward. Each merchant sets its own steps, about 2, 6 and 12 average checks. This demo shows a ${prog.check} check, so Bronze is ${TIERS[0].at}, Silver ${TIERS[1].at} and Gold ${TIERS[2].at}. The code on the pass holds only a random ID. The server decides what it is worth, and the staff confirmation is the purchase that counts.
+        Points record dollars spent and never buy a chance at a prize. You start with {STARTER} points. Each confirmed dollar adds 1, and every level is a guaranteed reward. Each merchant sets its own steps, about {Math.round(TIERS[0].at / prog.check)}, {Math.round(TIERS[1].at / prog.check)} and {Math.round(TIERS[2].at / prog.check)} average checks. This demo shows a ${prog.check} check, so Bronze is ${TIERS[0].at}, Silver ${TIERS[1].at} and Gold ${TIERS[2].at}. The code on the pass holds only a random ID. The server decides what it is worth, and the staff confirmation is the purchase that counts.
       </div>
 
       {toast && (

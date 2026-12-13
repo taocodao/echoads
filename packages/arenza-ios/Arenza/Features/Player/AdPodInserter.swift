@@ -35,13 +35,13 @@ enum AdCreativeRegistry {
 
     static let library: [Creative] = [
         Creative(
-            advertiser: "DraftKings",
-            sponsorCategory: "Sports Betting",
+            advertiser: "Sideline Grill",
+            sponsorCategory: "Local Restaurant",
             cpm: 62.00,
-            tagline: "Bet $5, Get $200 in Bonus Bets",
-            ctaText: "Claim Offer →",
+            tagline: "A free side or drink on your first visit",
+            ctaText: "Show your pass →",
             brandColorHex: "#1B5E20",
-            targetSegments: ["SEG-03: Sports Bettor", "SEG-01: Premium Sports Fanatic"],
+            targetSegments: ["SEG-01: Premium Sports Fanatic"],
             hlsURL: URL(string: "https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8")!,
             durationSeconds: 15
         ),

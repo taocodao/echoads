@@ -2,7 +2,7 @@
 // Receives real-time game state signals from the Caton MoQ relay.
 // Primary transport: MoQRelayConnector (WebSocket/QUIC).
 // Fallback: timer-based demo mode when relay is unreachable.
-// Feeds: BidRequestAssembler (CPM multipliers) + BettingMomentTrigger (safe windows).
+// Feeds: BidRequestAssembler (CPM multipliers).
 
 import Foundation
 import Combine

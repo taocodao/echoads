@@ -100,13 +100,6 @@ struct PlayerOverlayView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
 
-                if let bettingCtx = vm.bettingOverlay, vm.activePredictionQuestion == nil {
-                    BetSlipOverlayView(context: bettingCtx) {
-                        withAnimation { vm.bettingOverlay = nil }
-                    }
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-
                 if demo.isRunning && !demo.stepNarration.isEmpty {
                     DemoNarrationBar(
                         narration: demo.stepNarration,
@@ -177,7 +170,6 @@ struct PlayerOverlayView: View {
         .animation(.spring(response: 0.35), value: vm.isInAdBreak)
         .animation(.spring(response: 0.35), value: vm.podToast != nil)
         .animation(.spring(response: 0.35), value: vm.activePredictionQuestion != nil)
-        .animation(.spring(response: 0.35), value: vm.bettingOverlay != nil)
         .animation(.spring(response: 0.35), value: demo.showProfilingCard)
         .animation(.spring(response: 0.35), value: demo.showAdIncomingBadge)
         .animation(.spring(response: 0.5),  value: demo.showDemoSummary)

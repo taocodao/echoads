@@ -84,20 +84,6 @@ extension SponsorOffer {
             dmaCode: nil, remainingInventory: nil
         ),
         SponsorOffer(
-            id: UUID(), sponsorId: "draftkings", sponsorName: "DraftKings",
-            brandLogoURL: nil,
-            offerTitle: "Free $5 DK Dollars",
-            offerDescription: "New accounts only. $5 in DraftKings Dollars credited instantly.",
-            aztCost: 3000, dollarValue: 5.00, category: .betting,
-            expiryDate: Date().addingTimeInterval(21 * 86400),
-            isLocalOnly: false, localRadius: nil,
-            latitude: nil, longitude: nil,
-            affiliateClickURL: "https://www.draftkings.com/?utm_source=arenza&utm_medium=token_marketplace&utm_campaign=azt_reward",
-            couponCode: "ARENZA5DK", couponTrackingId: "trk_dk_001",
-            impressionCPM: 15.0, clickCPC: 1.10, redemptionFee: 3.00,
-            dmaCode: nil, remainingInventory: 500
-        ),
-        SponsorOffer(
             id: UUID(), sponsorId: "fanatics", sponsorName: "Fanatics",
             brandLogoURL: nil,
             offerTitle: "25% off team gear",

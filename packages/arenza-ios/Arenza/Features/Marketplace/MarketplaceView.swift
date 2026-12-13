@@ -290,7 +290,7 @@ struct MarketplaceView: View {
 
 extension CouponCategory: CaseIterable {
     static var allCases: [CouponCategory] {
-        [.food, .sports, .betting, .retail, .travel, .streaming, .electronics, .entertainment]
+        [.food, .sports, .retail, .travel, .streaming, .electronics, .entertainment]
     }
 }
 

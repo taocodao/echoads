@@ -22,7 +22,6 @@ enum DemoStep: String, CaseIterable {
     case adPodActive        = "Ad Pod Playing"
     case adComplete         = "Ad Complete — AZT Earned"
     case predictionActive   = "Prediction Overlay"
-    case bettingActive      = "Betting Overlay"
     case marketplaceOpen    = "Marketplace Open"
     case demoComplete       = "Demo Complete"
 }
@@ -114,7 +113,7 @@ final class DemoOrchestrator: ObservableObject {
 
         // ── T+16s: Fire ad pod + show local ad cards ──────────────────────
         await step(.adPodActive,
-                   narration: "DraftKings won at $62.00 CPM — and local sponsors show their deals.")
+                   narration: "Sideline Grill won at $62.00 CPM — and local sponsors show their deals.")
         revenueGenerated += 0.062
         playerViewModel?.triggerDemoAdPodFromOrchestrator()
         showLocalAdOverlay = true   // 🆕 Show 3-button ad card
@@ -132,12 +131,6 @@ final class DemoOrchestrator: ObservableObject {
                    narration: "Game break — prediction overlay fires. Viewer engages with 'Who scores next?'")
         triggerDemoPrediction()
         await sleep(18)             // 30s window — auto-resolves after 12s
-
-        // ── T+55s: Betting overlay ─────────────────────────────────────────
-        await step(.bettingActive,
-                   narration: "Live betting odds update. DraftKings integration: Patriots -3.5 in-play.")
-        triggerDemoBetting()
-        await sleep(12)
 
         // ── T+67s: Marketplace tab ─────────────────────────────────────────
         await step(.marketplaceOpen,
@@ -170,16 +163,6 @@ final class DemoOrchestrator: ObservableObject {
                     self.predEngine.resolveForDemo(resolution: resolution)
                 }
             }
-        }
-    }
-
-    private func triggerDemoBetting() {
-        let context = BettingOverlayContext.demo(channelID: "cmxs-nfl-live")
-        playerViewModel?.bettingOverlay = context
-        // Auto-dismiss after 10s
-        Task {
-            try? await Task.sleep(nanoseconds: 10_000_000_000)
-            await MainActor.run { self.playerViewModel?.bettingOverlay = nil }
         }
     }
 

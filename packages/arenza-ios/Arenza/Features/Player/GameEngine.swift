@@ -72,7 +72,7 @@ private let PREDICTIONS: [GamePrediction] = [
         options: [.init(label: "Eagles WR", odds: "2.0×", emoji: "🦅"),
                   .init(label: "Eagles RB", odds: "2.8×", emoji: "💨"),
                   .init(label: "Bears", odds: "3.5×", emoji: "🐻")],
-        pointReward: 200, durationSec: 20, appearsAt: 190, correctIndex: 0, sponsor: "DraftKings"),
+        pointReward: 200, durationSec: 20, appearsAt: 190, correctIndex: 0, sponsor: "Sideline Grill"),
     GamePrediction(id: "p4", question: "Next play outcome?",
         options: [.init(label: "1st Down", odds: "1.7×", emoji: "📍"),
                   .init(label: "Incomplete", odds: "2.2×", emoji: "💨"),
@@ -90,7 +90,7 @@ private let PREDICTIONS: [GamePrediction] = [
         options: [.init(label: "Eagles win drive", odds: "1.8×", emoji: "🦅"),
                   .init(label: "Bears turnover", odds: "2.3×", emoji: "💥"),
                   .init(label: "Field goal trade", odds: "3.2×", emoji: "🥅")],
-        pointReward: 250, durationSec: 22, appearsAt: 530, correctIndex: 0, sponsor: "DraftKings"),
+        pointReward: 250, durationSec: 22, appearsAt: 530, correctIndex: 0, sponsor: "Sideline Grill"),
 ]
 
 let AD_CATALOG: [GameAdCreative] = [
@@ -102,8 +102,8 @@ let AD_CATALOG: [GameAdCreative] = [
         targetSegment: "Mass Market · All Adults",
         whyChosen: ["Game-day context match", "Food & beverage affinity", "Top-of-funnel brand awareness", "Won OpenRTB at $42 CPM"],
         color: Color(arenza: "#00c9b1"), appearsAt: 155, durationSec: 12),
-    GameAdCreative(id: "draftkings", brand: "DraftKings", tagline: "Bet on the Action", emoji: "🎯", cpm: 68,
-        targetSegment: "High-Engagement Bettors · 21+",
+    GameAdCreative(id: "sidelinegrill", brand: "Sideline Grill", tagline: "Game night starts here", emoji: "🍔", cpm: 68,
+        targetSegment: "Local Sports Fans",
         whyChosen: ["Active prediction player (3 picks)", "Betting affinity signal: 94%", "21+ verified", "Won OpenRTB at $68 CPM — highest bidder"],
         color: Color(arenza: "#7c3aed"), appearsAt: 260, durationSec: 12),
     GameAdCreative(id: "statefarm", brand: "State Farm", tagline: "Like a Good Neighbor", emoji: "🏠", cpm: 38,

@@ -76,7 +76,7 @@ struct ViewerProfilingCard: View {
             }
 
             // Segments targeted by current ad
-            Text("→ TARGETED BY: DraftKings ($62.00 CPM)")
+            Text("→ TARGETED BY: Sideline Grill ($62.00 CPM)")
                 .font(.system(size: 10, weight: .bold))
                 .foregroundColor(Color(red: 0.0, green: 0.82, blue: 0.60))
         }
@@ -206,7 +206,7 @@ struct TargetingDebugHUD: View {
                 .foregroundColor(.white.opacity(0.3))
                 .tracking(1)
             VStack(alignment: .leading, spacing: 4) {
-                attributionRow(type: "CPM", desc: "DraftKings — $0.062 per impression", color: .yellow)
+                attributionRow(type: "CPM", desc: "Sideline Grill — $0.062 per impression", color: .yellow)
                 attributionRow(type: "CPC", desc: "Nike — $0.85 per click (if tapped)", color: .blue)
                 attributionRow(type: "CPA", desc: "Domino's — $2.50 per redemption", color: Color(red: 0.0, green: 0.82, blue: 0.60))
             }
@@ -295,7 +295,7 @@ struct DemoSummaryCard: View {
 
             Divider().background(Color.white.opacity(0.1))
 
-            Text("Demonstrated: Ad Targeting · Sports Betting · AZT Rewards · Sponsor Marketplace")
+            Text("Demonstrated: Ad Targeting · Local Rewards · AZT Rewards · Sponsor Marketplace")
                 .font(.system(size: 11))
                 .foregroundColor(.white.opacity(0.4))
                 .multilineTextAlignment(.center)
@@ -394,7 +394,6 @@ struct DemoNarrationBar: View {
         case .adPodActive:      return "megaphone.fill"
         case .adComplete:       return "checkmark.circle.fill"
         case .predictionActive: return "questionmark.bubble.fill"
-        case .bettingActive:    return "sportscar.fill"
         case .marketplaceOpen:  return "cart.fill"
         case .demoComplete:     return "flag.checkered"
         }
