@@ -21,7 +21,7 @@ const STEPS = [
   { label: 'Confirm', color: T.teal },
 ];
 
-const STORE_KEY = 'arenza_local_pass_demo_v2';
+const STORE_KEY = 'arenza_local_pass_demo_v3';
 const STARTER = 20;
 const TIERS = [
   { name: 'Bronze', at: 50, reward: '$5 off your next visit' },
@@ -31,13 +31,20 @@ const TIERS = [
 const BRACKETS = [{ label: '$15 to $30', credit: 15 }, { label: '$30 to $50', credit: 30 }, { label: '$50 and up', credit: 50 }];
 const OFFER = { biz: 'Rooftop Gardens', text: 'Free appetizer with any entree' };
 
-interface PassState { step: number; passId: string; spend: number; used: boolean; via: string }
+interface PassState { step: number; passId: string; spend: number; used: boolean; via: string; stops: string[]; feedback: boolean; weeks: number }
+const STOPS = [
+  { key: 'cafe', name: 'Corner Cafe', amount: 8 },
+  { key: 'pizza', name: 'Mustang Pizza', amount: 24 },
+  { key: 'bar', name: 'Sideline Grill', amount: 30 },
+];
+const BASE_FUND = 412;
+const PLEDGE = 0.25;
 
 function randomId(n: number) {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   return Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
 }
-function fresh(): PassState { return { step: 0, passId: randomId(10), spend: 0, used: false, via: '' }; }
+function fresh(): PassState { return { step: 0, passId: randomId(10), spend: 0, used: false, via: '', stops: [], feedback: false, weeks: 1 }; }
 
 function Qr({ value, size }: { value: string; size: number }) {
   const svg = useMemo(() => {
@@ -55,6 +62,9 @@ export function LocalPassFlow() {
   const pts = STARTER + s.spend;
   const tierNow = [...TIERS].reverse().find(t => pts >= t.at)?.name ?? 'Starter';
   const nextTier = TIERS.find(t => pts < t.at);
+  const purchases = (s.used ? 1 : 0) + s.stops.length;
+  const fund = BASE_FUND + purchases * PLEDGE;
+  const trailDone = s.stops.length >= 3;
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORE_KEY); if (raw) setS(JSON.parse(raw)); } catch {}
@@ -191,6 +201,60 @@ export function LocalPassFlow() {
           <div style={{ fontSize: 9, color: T.green, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Step 5 · Purchase confirmed, pass refreshed</div>
           {passCard(false)}
           <button style={ghost} onClick={() => setS(fresh())}>Replay the flow</button>
+        </div>
+      )}
+
+      {s.step >= 5 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ padding: 12, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12 }}>
+            <div style={{ fontSize: 9, color: T.teal, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Message after your first visit</div>
+            <div style={{ fontSize: 11, color: T.text, marginTop: 4 }}>
+              {nextTier ? `You are ${nextTier.at - pts} points from ${nextTier.name}: ${nextTier.reward}. One more visit gets you there.` : 'You reached Gold. Thanks for backing local.'}
+            </div>
+            <div style={{ fontSize: 9, color: T.faint, marginTop: 3 }}>One message, sent once. Each fan gets at most 2 a week across all merchants.</div>
+          </div>
+
+          <div style={{ padding: 12, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12 }}>
+            <div style={{ fontSize: 9, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Game Night Regular badge</div>
+            <div style={{ fontSize: 11, color: T.text, marginTop: 4 }}>A confirmed purchase in 3 game weeks in a row unlocks the badge. You are at {s.weeks} of 3.</div>
+            <div style={{ display: 'flex', gap: 4, marginTop: 6 }}>
+              {[1, 2, 3].map(w => <div key={w} style={{ flex: 1, height: 8, borderRadius: 4, background: w <= s.weeks ? T.teal : 'rgba(255,255,255,0.1)' }} />)}
+            </div>
+            {s.weeks < 3
+              ? <button style={{ ...ghost, marginTop: 8 }} onClick={() => { setS(p => ({ ...p, weeks: Math.min(3, p.weeks + 1) })); flash('Next game week counted (demo)'); }}>Demo: skip to next game week with a purchase</button>
+              : <div style={{ fontSize: 10, color: T.green, marginTop: 6, fontWeight: 700 }}>Earned. Perk: a reserved seat on game night at Sideline Grill. It has no cash value and every Regular gets the same perk.</div>}
+          </div>
+
+          <div style={{ padding: 12, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12 }}>
+            <div style={{ fontSize: 9, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Town trail</div>
+            <div style={{ fontSize: 11, color: T.text, marginTop: 4 }}>Buy at all three sponsors to earn the Town Supporter badge and 10 bonus points.</div>
+            {STOPS.map(st => {
+              const done = s.stops.includes(st.key);
+              return (
+                <div key={st.key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 6 }}>
+                  <span style={{ fontSize: 11, color: done ? T.green : T.text }}>{done ? 'Visited' : 'Not yet'} · {st.name}</span>
+                  {!done && <button style={{ ...ghost, width: 'auto', padding: '4px 10px', fontSize: 10 }} onClick={() => { setS(p => ({ ...p, stops: [...p.stops, st.key], spend: p.spend + st.amount + (p.stops.length === 2 ? 10 : 0) })); flash(`+${st.amount + (s.stops.length === 2 ? 10 : 0)} points (demo purchase)`); }}>Demo: buy ${st.amount}</button>}
+                </div>
+              );
+            })}
+            {trailDone && <div style={{ fontSize: 10, color: T.green, marginTop: 8, fontWeight: 700 }}>Town Supporter badge earned. 10 bonus points added.</div>}
+          </div>
+
+          <div style={{ padding: 12, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12 }}>
+            <div style={{ fontSize: 9, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Mustang school fund</div>
+            <div style={{ fontSize: 20, fontWeight: 900, color: T.text, marginTop: 4 }}>${fund.toFixed(2)}</div>
+            <div style={{ fontSize: 10, color: T.muted }}>Each sponsor gives 25 cents per confirmed purchase to the booster club. Fixed amount, no draws. Demo total.</div>
+          </div>
+
+          <div style={{ padding: 12, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12 }}>
+            <div style={{ fontSize: 9, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Quick feedback</div>
+            {s.feedback
+              ? <div style={{ fontSize: 11, color: T.green, marginTop: 4, fontWeight: 700 }}>Thanks. 3 points added. The answers go to the merchant only.</div>
+              : <>
+                  <div style={{ fontSize: 11, color: T.text, marginTop: 4 }}>3 quick questions about your visit earn 3 points, once a week per merchant. Your answers are private and are not a public review.</div>
+                  <button style={{ ...ghost, marginTop: 8 }} onClick={() => { setS(p => ({ ...p, feedback: true, spend: p.spend + 3 })); flash('+3 points'); }}>Demo: answer 3 questions</button>
+                </>}
+          </div>
         </div>
       )}
 

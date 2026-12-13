@@ -111,7 +111,7 @@ export function WalletTab({ points, claimedCoupons, joinedClubs }: WalletTabProp
             Play Score Badges
           </div>
           <div style={{ fontSize: 9, color: T.faint, lineHeight: 1.4 }}>
-            Badges show on the leaderboard. They carry no cash value and are not store rewards. Store rewards come only from confirmed purchases on the Pass tab.
+            Badges show on the leaderboard. The leaderboard resets every game. Badges carry no cash value and are not store rewards. Store rewards come only from confirmed purchases on the Pass tab. Badges such as Game Night Regular, earned from purchases on the Pass tab, unlock small perks like a reserved seat.
           </div>
           {BADGES.map(b => {
             const got = points >= b.at;
