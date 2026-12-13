@@ -120,7 +120,9 @@ export function LocalPassFlow() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, position: 'relative' }}>
       <div style={{ padding: '8px 10px', background: T.surface, border: `1px solid ${T.border}`, borderRadius: 10, fontSize: 10, color: T.muted, lineHeight: 1.5 }}>
         <b style={{ color: T.text }}>{prog.merchant}</b> program: {TIERS.map(t => `${t.name} ${t.at}`).join(', ')} points.
-        {prog.bonuses.length > 0 && <> Bonuses: {prog.bonuses.join(', ')}.</>}{' '}
+        {prog.bonuses.length > 0 && <> Bonuses: {prog.bonuses.join(', ')}.</>}
+        {prog.perks && prog.perks.length > 0 && <> Silver and Gold perks: {prog.perks.join(', ')}.</>}
+        {prog.play && <> Play {prog.play.interactions} free times to unlock tonight's offer.</>}{' '}
         <a href="/game/designer" style={{ color: T.teal, fontWeight: 700 }}>{prog.templateId === 'default' ? 'Design your own program' : 'Change this program'}</a>
         {prog.templateId !== 'default' && <> · <a href="#" style={{ color: T.muted }} onClick={e => { e.preventDefault(); try { localStorage.removeItem(PROGRAM_KEY); } catch {} setProg(DEFAULT_PROGRAM); setS(fresh()); }}>Reset to the default</a></>}
       </div>
@@ -224,14 +226,14 @@ export function LocalPassFlow() {
           </div>
 
           <div style={{ padding: 12, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12 }}>
-            <div style={{ fontSize: 9, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Game Night Regular badge</div>
+            <div style={{ fontSize: 9, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{prog.badge ? `${prog.badge.emoji} ${prog.badge.title}` : 'Game Night Regular'} badge</div>
             <div style={{ fontSize: 11, color: T.text, marginTop: 4 }}>A confirmed purchase in 3 game weeks in a row unlocks the badge. You are at {s.weeks} of 3.</div>
             <div style={{ display: 'flex', gap: 4, marginTop: 6 }}>
               {[1, 2, 3].map(w => <div key={w} style={{ flex: 1, height: 8, borderRadius: 4, background: w <= s.weeks ? T.teal : 'rgba(255,255,255,0.1)' }} />)}
             </div>
             {s.weeks < 3
               ? <button style={{ ...ghost, marginTop: 8 }} onClick={() => { setS(p => ({ ...p, weeks: Math.min(3, p.weeks + 1) })); flash('Next game week counted (demo)'); }}>Demo: skip to next game week with a purchase</button>
-              : <div style={{ fontSize: 10, color: T.green, marginTop: 6, fontWeight: 700 }}>Earned. Perk: a reserved seat on game night at Sideline Grill. It has no cash value and every Regular gets the same perk.</div>}
+              : <div style={{ fontSize: 10, color: T.green, marginTop: 6, fontWeight: 700 }}>Earned. Perk: {prog.perks && prog.perks.length ? prog.perks[0].toLowerCase() : 'a reserved seat on game night'} at {prog.merchant}. It has no cash value and every Regular gets the same perk.</div>}
           </div>
 
           <div style={{ padding: 12, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12 }}>

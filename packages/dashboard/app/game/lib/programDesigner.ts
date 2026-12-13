@@ -18,6 +18,9 @@ export interface ProgramConfig {
   bonuses: string[];
   pledge: number | null;
   offer: { biz: string; text: string };
+  badge?: { title: string; emoji: string };
+  perks?: string[];
+  play?: { content: string; interactions: number; window: string };
 }
 
 export const DEFAULT_PROGRAM: ProgramConfig = {
@@ -59,6 +62,7 @@ export interface Template {
   rewards: [RewardDef, RewardDef, RewardDef];
   bonuses: BonusDef[];
   gameNight: { offer: string; badge: string };
+  emblem: string;
 }
 
 export const TEMPLATES: Template[] = [
@@ -70,7 +74,7 @@ export const TEMPLATES: Template[] = [
       { id: 'streak', label: 'Morning streak', note: '3 weekday mornings (6 to 9 AM) in a row, +5 points', kind: 'streak', value: 5, reach: 0.25 },
       { id: 'afternoon', label: 'Afternoon 1.5x', note: '1.5x points after 2 PM on Tuesday and Thursday', kind: 'mult', value: 1.5, reach: 0.15 },
     ],
-    gameNight: { offer: 'Free cookie with any drink during the game', badge: 'Halftime Latte' },
+    gameNight: { offer: 'Free cookie with any drink during the game', badge: 'Halftime Latte' }, emblem: '☕',
   },
   {
     id: 'pizza', name: 'Pizza place', icon: '🍕', blurb: 'Family orders and game nights', defaultName: 'Mustang Pizza',
@@ -80,7 +84,7 @@ export const TEMPLATES: Template[] = [
       { id: 'bundle', label: 'Family bundle', note: 'Staff taps the bundle button, +20 points', kind: 'quest', value: 20, reach: 0.15 },
       { id: 'tuesday', label: 'Tuesday 1.5x', note: '1.5x points on Tuesdays', kind: 'mult', value: 1.5, reach: 0.15 },
     ],
-    gameNight: { offer: 'Free garlic knots with any large pizza tonight', badge: 'Pizza Night Regular' },
+    gameNight: { offer: 'Free garlic knots with any large pizza tonight', badge: 'Pizza Night Regular' }, emblem: '🍕',
   },
   {
     id: 'sportsbar', name: 'Sports bar', icon: '🏈', blurb: 'Built for game nights', defaultName: 'Sideline Grill',
@@ -90,7 +94,7 @@ export const TEMPLATES: Template[] = [
       { id: 'gamenight', label: 'Game night 1.5x', note: '1.5x points on purchases during a stream', kind: 'mult', value: 1.5, reach: 0.30 },
       { id: 'addon', label: 'Food add-on', note: 'Staff taps the add-on button, +15 points', kind: 'quest', value: 15, reach: 0.30 },
     ],
-    gameNight: { offer: 'Free soft pretzel with any entree tonight', badge: 'Game Night Regular' },
+    gameNight: { offer: 'Free soft pretzel with any entree tonight', badge: 'Game Night Regular' }, emblem: '🏆',
   },
   {
     id: 'family', name: 'Family restaurant', icon: '🍽', blurb: 'Bigger checks, slow midweek', defaultName: 'Home Plate Diner',
@@ -100,7 +104,7 @@ export const TEMPLATES: Template[] = [
       { id: 'wednesday', label: 'Wednesday 2x', note: '2x points on Wednesdays (slow night)', kind: 'mult', value: 2, reach: 0.12 },
       { id: 'dessert', label: 'Dessert add-on', note: 'Staff taps the dessert button, +10 points', kind: 'quest', value: 10, reach: 0.25 },
     ],
-    gameNight: { offer: 'Free dessert for the table on school game nights', badge: 'School Night Regular' },
+    gameNight: { offer: 'Free dessert for the table on school game nights', badge: 'School Night Regular' }, emblem: '🍽',
   },
   {
     id: 'bakery', name: 'Bakery', icon: '🥐', blurb: 'Morning rush, afternoon lull', defaultName: 'Sweet Crumb Bakery',
@@ -110,8 +114,28 @@ export const TEMPLATES: Template[] = [
       { id: 'afternoon', label: 'After 2 PM 2x', note: '2x points after 2 PM (moves day-old stock)', kind: 'mult', value: 2, reach: 0.15 },
       { id: 'bundle', label: 'Breakfast bundle', note: 'Staff taps the bundle button, +10 points', kind: 'quest', value: 10, reach: 0.20 },
     ],
-    gameNight: { offer: 'Free cookie the morning after a win', badge: 'Morning After' },
+    gameNight: { offer: 'Free cookie the morning after a win', badge: 'Morning After' }, emblem: '🥐',
   },
+  {
+    id: 'barber', name: 'Barber shop', icon: '💈', blurb: 'Appointments and regulars', defaultName: 'Main Street Barbers',
+    check: 30, costShare: 0.30,
+    rewards: [{ name: 'a free beard or neck trim', ratio: 8 / 30 }, { name: 'a free hot towel and styling add-on', ratio: 12 / 30 }, { name: 'half off one haircut', ratio: 15 / 30 }],
+    bonuses: [
+      { id: 'midweek', label: 'Midweek 1.5x', note: '1.5x points Tuesday to Thursday before 2 PM', kind: 'mult', value: 1.5, reach: 0.20 },
+      { id: 'product', label: 'Product add-on', note: 'Staff taps the product button, +10 points', kind: 'quest', value: 10, reach: 0.15 },
+    ],
+    gameNight: { offer: 'Free neck trim with any cut during the game', badge: 'Fresh Cut Regular' }, emblem: '💈',
+  },
+];
+
+export const PERKS = ['Priority line recognition', 'Reservation priority', 'Secret menu access', 'Preferred chair or stylist', 'Advance holiday ordering', 'Name on the wall plaque'];
+
+export const CONTENT_TYPES: { key: string; label: string; prompts: string[]; window: string }[] = [
+  { key: 'sports', label: 'Live school sports', prompts: ['First team to score', 'Halftime pick', 'Final margin'], window: 'Same game night or next morning with a purchase' },
+  { key: 'cooking', label: 'Cooking show', prompts: ['Guess the next step', 'Ingredient pick'], window: 'Within 48 hours with a purchase' },
+  { key: 'news', label: 'Local news', prompts: ['Local trivia', 'Live poll'], window: 'Within 48 hours with a purchase' },
+  { key: 'concert', label: 'Concert stream', prompts: ['Setlist pick', 'Encore poll'], window: 'Next midweek slow night with a purchase' },
+  { key: 'school', label: 'School event or drama', prompts: ['Cast trivia', 'Applause meter'], window: 'Within 48 hours with a purchase' },
 ];
 
 export interface Answers {
@@ -122,6 +146,9 @@ export interface Answers {
   pledge: boolean;
   gameNight: boolean;
   enabled: Record<string, boolean>;
+  perks: string[];
+  content: string;
+  interactions: number;
 }
 
 export const GOALS: { key: Answers['goal']; label: string }[] = [
@@ -133,7 +160,7 @@ export const GOALS: { key: Answers['goal']; label: string }[] = [
 
 export function answersFor(t: Template): Answers {
   const enabled: Record<string, boolean> = {};
-  const out: Answers = { name: t.defaultName, check: t.check, costShare: t.costShare, goal: 'visits', pledge: true, gameNight: true, enabled };
+  const out: Answers = { name: t.defaultName, check: t.check, costShare: t.costShare, goal: 'visits', pledge: true, gameNight: true, enabled, perks: [PERKS[0]], content: 'sports', interactions: 2 };
   // Start with as many bonuses as fit under the 4% aim.
   for (const b of t.bonuses) {
     enabled[b.id] = true;
@@ -234,7 +261,26 @@ export function toConfig(t: Template, a: Answers, b: BuiltProgram): ProgramConfi
     bonuses,
     pledge: a.pledge ? 0.25 : null,
     offer: { biz: name, text: a.gameNight ? t.gameNight.offer : 'Free side with any entree' },
+    badge: { title: t.gameNight.badge, emoji: t.emblem },
+    perks: a.perks,
+    ...(a.gameNight ? { play: { content: a.content, interactions: a.interactions, window: (CONTENT_TYPES.find(c => c.key === a.content) ?? CONTENT_TYPES[0]).window } } : {}),
   };
+}
+
+export interface Guardrail { label: string; ok: boolean; detail: string }
+/** Live audit shown to the owner. Rules that no setting can break are shown as always on. */
+export function guardrails(t: Template, a: Answers, b: BuiltProgram): Guardrail[] {
+  const pct = Math.round(b.totalShare * 1000) / 10;
+  const rising = b.tiers[0].at < b.tiers[1].at && b.tiers[1].at < b.tiers[2].at;
+  const ratio = b.tiers[2].at / Math.max(5, a.check);
+  return [
+    { label: 'Reward cost within the cap', ok: pct <= 5, detail: `${pct.toFixed(1)}% (aim under 4%, hard stop 5%)` },
+    { label: 'Steps rise and fit your check', ok: rising && ratio >= 9 && ratio <= 15, detail: `Gold is ${ratio.toFixed(0)} average checks` },
+    { label: 'Points only from confirmed purchases', ok: true, detail: 'Staff keypad, 1 point per $1' },
+    { label: 'No chance, every reward guaranteed', ok: true, detail: 'No draws, wheels or random prizes' },
+    { label: 'Play never converts to store points or cash', ok: true, detail: 'Play earns Play Score and badges only' },
+    { label: 'Messages capped', ok: true, detail: '2 a week, none from 9 PM to 8 AM' },
+  ];
 }
 
 export function loadProgram(): ProgramConfig {
@@ -250,6 +296,9 @@ export function loadProgram(): ProgramConfig {
 
 /** Banned ideas the owner can try. Each returns the allowed version. */
 export const BANNED_TRIES = [
+  { ask: 'Send daily push alerts, 7 a week', why: 'Fans get at most 2 messages a week from all merchants, and none from 9 PM to 8 AM.', instead: 'One weekly digest and one win-back nudge when it is useful.' },
+  { ask: 'Give 50 points for a social share', why: 'Points come only from purchases your staff confirm.', instead: 'A friend pass: 25 points each after the friend\'s first confirmed purchase.' },
+  { ask: 'Turn Play Score into $5 off', why: 'Play Score never converts to store points or cash.', instead: 'A Play Score badge with a perk that has no cash value, the same for every fan.' },
   { ask: 'Add a spin wheel for free prizes', why: 'Chance based prizes are not allowed. Every reward must be guaranteed.', instead: 'A guaranteed tier reward at a fixed point level, the same for every fan.' },
   { ask: 'Give store points for winning the game', why: 'Free play never earns store points. Play only earns Play Score and badges.', instead: 'A Play Score badge, plus the same game night offer for every fan who joins the game.' },
   { ask: 'Pay 50 points for a Google review', why: 'Rewarded public reviews are not allowed on review sites. Feedback stays private.', instead: 'Private feedback to you, 3 points, once a week.' },

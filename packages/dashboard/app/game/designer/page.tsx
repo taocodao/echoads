@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  TEMPLATES, GOALS, BANNED_TRIES, PROGRAM_KEY, PASS_STORE_KEY,
+  TEMPLATES, GOALS, BANNED_TRIES, PERKS, CONTENT_TYPES, guardrails, PROGRAM_KEY, PASS_STORE_KEY,
   answersFor, build, autoFix, cases, toConfig,
   type Answers, type Template,
 } from '../lib/programDesigner';
@@ -50,6 +50,8 @@ export default function DesignerPage() {
   const [typed, setTyped] = useState('');
   const [publishing, setPublishing] = useState(0);
   const [fixNote, setFixNote] = useState('');
+  const [fanSpend, setFanSpend] = useState(0);
+  const [fanPlays, setFanPlays] = useState(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const built = useMemo(() => (tpl && ans ? build(tpl, ans) : null), [tpl, ans]);
@@ -83,7 +85,7 @@ export default function DesignerPage() {
   };
 
   const publish = () => {
-    setStage(3); setPublishing(0);
+    setStage(3); setPublishing(0); setFanSpend(0); setFanPlays(0);
     [1, 2, 3].forEach(n => later(() => setPublishing(n), 650 * n));
   };
 
@@ -269,7 +271,7 @@ export default function DesignerPage() {
                         <label key={b.id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer', fontSize: 13 }}>
                           <input type="checkbox" checked={!!ans.enabled[b.id]} onChange={e => { setFixNote(''); setAns({ ...ans, enabled: { ...ans.enabled, [b.id]: e.target.checked } }); }} style={{ marginTop: 3, accentColor: T.orange }} />
                           <span style={{ flex: 1 }}><b>{b.label}</b><br /><span style={{ color: T.muted, fontSize: 12 }}>{b.note}</span></span>
-                          <span style={{ color: T.muted, fontSize: 12, whiteSpace: 'nowrap' }}>{line ? `+${line.extraPct.toFixed(2)} % cost` : 'off'}</span>
+                          <span style={{ color: T.muted, fontSize: 12, whiteSpace: 'nowrap' }}>{line ? `+${line.extraPct.toFixed(2)} pt of cost` : 'off'}</span>
                         </label>
                       );
                     })}
@@ -277,6 +279,56 @@ export default function DesignerPage() {
                       Always included: private feedback (3 points), friend pass (25 points each after the friend's first purchase), win-back nudge at 30 days, weekly digest (2 messages a week at most, none from 9 PM to 8 AM){ans.pledge ? ', school fund pledge' : ''}.
                       {ans.gameNight && <><br />Game night offer: {tpl.gameNight.offer}. Badge: {tpl.gameNight.badge}.</>}
                     </div>
+                  </div>
+                </div>
+
+                <div className="dz-two dz-in">
+                  <div style={card}>
+                    <div style={label}>Badge and status perks (zero cost)</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
+                      <div style={{ width: 44, height: 44, borderRadius: '50%', background: `linear-gradient(135deg, ${T.orange}, ${T.purple})`, display: 'grid', placeItems: 'center', fontSize: 22 }}>{tpl.emblem}</div>
+                      <div><div style={{ fontWeight: 800, fontSize: 14 }}>{tpl.gameNight.badge}</div><div style={{ fontSize: 12, color: T.muted }}>Earned by buying in 3 game weeks in a row</div></div>
+                    </div>
+                    <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>Perks for Silver and Gold holders (pick up to 3). No cash value, same for every fan.</div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                      {PERKS.map(pk => {
+                        const on = ans.perks.includes(pk);
+                        return <button key={pk} onClick={() => setAns({ ...ans, perks: on ? ans.perks.filter(x => x !== pk) : ans.perks.length < 3 ? [...ans.perks, pk] : ans.perks })} style={{ ...ghost, fontSize: 12, padding: '6px 10px', borderColor: on ? T.teal : T.border, color: on ? T.teal : T.text, background: on ? `${T.teal}18` : 'transparent' }}>{pk}</button>;
+                      })}
+                    </div>
+                  </div>
+                  <div style={card}>
+                    <div style={label}>Game night play layer (free)</div>
+                    {ans.gameNight ? (
+                      <>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+                          {CONTENT_TYPES.map(c => <button key={c.key} onClick={() => setAns({ ...ans, content: c.key })} style={{ ...ghost, fontSize: 12, padding: '6px 10px', borderColor: ans.content === c.key ? T.orange : T.border, color: ans.content === c.key ? T.orange : T.text, background: ans.content === c.key ? `${T.orange}18` : 'transparent' }}>{c.label}</button>)}
+                        </div>
+                        {(() => {
+                          const c = CONTENT_TYPES.find(x => x.key === ans.content) ?? CONTENT_TYPES[0];
+                          return (
+                            <div style={{ fontSize: 12, color: T.muted, marginTop: 10, lineHeight: 1.6 }}>
+                              Fan prompts: {c.prompts.join(', ')}.<br />
+                              Play {[2, 3].map(n => <button key={n} onClick={() => setAns({ ...ans, interactions: n })} style={{ ...ghost, padding: '2px 8px', fontSize: 12, margin: '0 3px', borderColor: ans.interactions === n ? T.orange : T.border }}>{n}</button>)} free interactions to unlock: <b style={{ color: T.text }}>{tpl.gameNight.offer}</b>.<br />
+                              Redeem: {c.window}. Same offer for every fan who plays.<br />
+                              Leaderboard resets every game. Play Score never becomes store points or cash.
+                            </div>
+                          );
+                        })()}
+                      </>
+                    ) : <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>Game night offer is off. Turn it on in your answers.</div>}
+                  </div>
+                </div>
+
+                <div style={card} className="dz-in">
+                  <div style={label}>Guardrail audit (live)</div>
+                  <div className="dz-two" style={{ marginTop: 8, gap: 6 }}>
+                    {guardrails(tpl, ans, built).map(g => (
+                      <div key={g.label} style={{ display: 'flex', gap: 8, fontSize: 12, alignItems: 'flex-start' }}>
+                        <span style={{ color: g.ok ? T.green : T.red, fontWeight: 900 }}>{g.ok ? '✓' : '✕'}</span>
+                        <span><b>{g.label}</b><br /><span style={{ color: T.muted }}>{g.detail}</span></span>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
@@ -348,20 +400,45 @@ export default function DesignerPage() {
             {publishing >= 3 && (
               <div className="dz-two dz-in">
                 <div style={card}>
-                  <div style={label}>What a fan sees</div>
-                  <div style={{ marginTop: 10, borderRadius: 14, overflow: 'hidden', border: `1px solid ${T.border}`, background: 'linear-gradient(160deg,#1b1f3a,#12141f)' }}>
-                    <div style={{ padding: '10px 14px', background: `linear-gradient(90deg, ${T.orange}, ${T.purple})`, fontWeight: 900, fontSize: 14 }}>{ans.name || tpl.defaultName} Pass</div>
-                    <div style={{ padding: 14 }}>
-                      {built.tiers.map((t, i) => (
-                        <div key={t.name} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '6px 0', borderTop: i ? `1px solid ${T.border}` : 'none', fontSize: 13 }}>
-                          <div style={{ width: 56, fontWeight: 800 }}>{t.name}</div>
-                          <div style={{ width: 70, color: T.teal }}>{t.at} points</div>
-                          <div style={{ flex: 1, color: T.muted }}>{t.reward}</div>
+                  <div style={label}>What a fan sees (try it)</div>
+                  {(() => {
+                    const pts = fanSpend > 0 ? built.starter + fanSpend : 0;
+                    const tierIdx = built.tiers.reduce((acc, tt, i) => (pts >= tt.at ? i : acc), -1);
+                    const gold = built.tiers[2].at;
+                    const need = ans.interactions;
+                    const unlocked = fanPlays >= need;
+                    return (
+                      <div style={{ marginTop: 10, borderRadius: 14, overflow: 'hidden', border: `1px solid ${T.border}`, background: 'linear-gradient(160deg,#1b1f3a,#12141f)' }}>
+                        <div style={{ padding: '10px 14px', background: `linear-gradient(90deg, ${T.orange}, ${T.purple})`, fontWeight: 900, fontSize: 14, display: 'flex', justifyContent: 'space-between' }}><span>{ans.name || tpl.defaultName} Pass</span><span>{tierIdx >= 0 ? built.tiers[tierIdx].name : 'Starter'}</span></div>
+                        <div style={{ padding: 14 }}>
+                          <div style={{ position: 'relative', height: 12, borderRadius: 6, background: 'rgba(255,255,255,0.1)' }}>
+                            <div style={{ position: 'absolute', inset: 0, width: `${Math.min(100, (pts / gold) * 100)}%`, borderRadius: 6, background: T.teal, transition: 'width .6s ease' }} />
+                            {built.tiers.map(tt => <div key={tt.name} style={{ position: 'absolute', top: 0, bottom: 0, left: `${(tt.at / gold) * 100}%`, width: 2, background: T.orange }} />)}
+                          </div>
+                          <div style={{ fontSize: 12, color: T.muted, marginTop: 6 }}>{pts} points · ${fanSpend} confirmed spend</div>
+                          {built.tiers.map((tt, i) => (
+                            <div key={tt.name} style={{ display: 'flex', gap: 10, padding: '5px 0', borderTop: i ? `1px solid ${T.border}` : 'none', fontSize: 13, color: tierIdx >= i ? T.green : T.text }}>
+                              <div style={{ width: 76, fontWeight: 800 }}>{tierIdx >= i ? '✓ ' : ''}{tt.name}</div>
+                              <div style={{ width: 66, color: tierIdx >= i ? T.green : T.teal }}>{tt.at} pts</div>
+                              <div style={{ flex: 1, opacity: 0.85 }}>{tt.reward}</div>
+                            </div>
+                          ))}
+                          {tierIdx >= 1 && ans.perks.length > 0 && <div className="dz-in" style={{ fontSize: 12, color: T.teal, marginTop: 8 }}>Status perks unlocked: {ans.perks.join(', ')}.</div>}
+                          {ans.gameNight && (
+                            <div style={{ fontSize: 12, marginTop: 8, color: unlocked ? T.green : T.muted }}>
+                              {unlocked ? `Game night offer unlocked: ${tpl.gameNight.offer}.` : `Stream play ${fanPlays} of ${need}. Play free to unlock tonight's offer.`}
+                            </div>
+                          )}
+                          <div style={{ display: 'flex', gap: 6, marginTop: 10, flexWrap: 'wrap' }}>
+                            <button style={{ ...ghost, fontSize: 12 }} onClick={() => setFanSpend(v => Math.min(gold + check * 2, v + Math.max(1, Math.round(check))))}>+1 verified visit (${Math.round(check)})</button>
+                            {ans.gameNight && <button style={{ ...ghost, fontSize: 12 }} onClick={() => setFanPlays(v => Math.min(need, v + 1))}>Simulate stream play</button>}
+                            <button style={{ ...ghost, fontSize: 12 }} onClick={() => { setFanSpend(0); setFanPlays(0); }}>Reset fan</button>
+                          </div>
+                          <div style={{ fontSize: 11, color: T.faint, marginTop: 8 }}>1 point per $1 your staff confirms. Stream play never adds points.</div>
                         </div>
-                      ))}
-                      <div style={{ fontSize: 11, color: T.faint, marginTop: 8 }}>1 point per $1 your staff confirms. Every reward is guaranteed.</div>
-                    </div>
-                  </div>
+                      </div>
+                    );
+                  })()}
                   <button style={{ ...btn(T.teal), marginTop: 12, width: '100%' }} onClick={openFan}>Open this program in the fan app</button>
                   <div style={{ fontSize: 11, color: T.faint, marginTop: 6 }}>Opens the Wallet tab, Pass section, using your program. Replay the flow there.</div>
                 </div>
