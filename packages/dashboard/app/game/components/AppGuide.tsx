@@ -27,7 +27,7 @@ const GUIDE_STEPS: GuideStep[] = [
   {
     id: 'overview', icon: '📱', title: 'Split-Screen Layout',
     desc: 'Live video on top, interactive panel on bottom.',
-    details: 'The app uses a dual-zone architecture. The top 45% is a live, uninterrupted sports broadcast. The bottom 55% is your interactive engagement zone where you earn points, play games, and redeem rewards, all without pausing the action.',
+    details: 'The app uses a dual-zone architecture. The top 45% is a live, uninterrupted sports broadcast. The bottom 55% is your interactive engagement zone where you earn Play Score and play games, all without pausing the action. Store rewards come only from purchases a staff member confirms.',
     color: '#3b82f6', zone: 'general',
   },
   {
@@ -63,7 +63,7 @@ const GUIDE_STEPS: GuideStep[] = [
   {
     id: 'wallet', icon: '💳', title: 'Wallet',
     desc: 'Store earned rewards, coupons & loyalty cards.',
-    details: 'Your personal vault for everything you\'ve earned. Claimed coupons show with their offer details and promo codes. Loyalty club memberships are tracked here. Rewards can be exported to Apple Wallet as dynamic PassKit passes for POS redemption.',
+    details: 'Your personal vault for everything you\'ve earned. Claimed coupons show with their offer details and promo codes. Your Local Pass tracks dollars spent at each merchant, starting with 20 points, with guaranteed Bronze, Silver and Gold rewards. Play Score badges show here too. Play Score never turns into store rewards.',
     color: T.teal, zone: 'tabs', tab: 'wallet',
   },
   {

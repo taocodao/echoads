@@ -21,16 +21,23 @@ const STEPS = [
   { label: 'Confirm', color: T.teal },
 ];
 
-const STORE_KEY = 'arenza_local_pass_demo';
+const STORE_KEY = 'arenza_local_pass_demo_v2';
+const STARTER = 20;
+const TIERS = [
+  { name: 'Bronze', at: 50, reward: '$5 off your next visit' },
+  { name: 'Silver', at: 150, reward: '10% off for 30 days' },
+  { name: 'Gold', at: 300, reward: 'a free entree' },
+];
+const BRACKETS = [{ label: '$15 to $30', credit: 15 }, { label: '$30 to $50', credit: 30 }, { label: '$50 and up', credit: 50 }];
 const OFFER = { biz: 'Rooftop Gardens', text: 'Free appetizer with any entree' };
 
-interface PassState { step: number; passId: string; stamps: number; used: boolean; via: string }
+interface PassState { step: number; passId: string; spend: number; used: boolean; via: string }
 
 function randomId(n: number) {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   return Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
 }
-function fresh(): PassState { return { step: 0, passId: randomId(10), stamps: 0, used: false, via: '' }; }
+function fresh(): PassState { return { step: 0, passId: randomId(10), spend: 0, used: false, via: '' }; }
 
 function Qr({ value, size }: { value: string; size: number }) {
   const svg = useMemo(() => {
@@ -44,6 +51,10 @@ export function LocalPassFlow() {
   const [s, setS] = useState<PassState>(fresh);
   const [ready, setReady] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [amount, setAmount] = useState('30');
+  const pts = STARTER + s.spend;
+  const tierNow = [...TIERS].reverse().find(t => pts >= t.at)?.name ?? 'Starter';
+  const nextTier = TIERS.find(t => pts < t.at);
 
   useEffect(() => {
     try { const raw = localStorage.getItem(STORE_KEY); if (raw) setS(JSON.parse(raw)); } catch {}
@@ -75,13 +86,15 @@ export function LocalPassFlow() {
         <div style={{ fontSize: 9, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Current offer</div>
         <div style={{ fontSize: 13, fontWeight: 800, color: s.used ? T.faint : T.text, textDecoration: s.used ? 'line-through' : 'none' }}>{OFFER.text}</div>
         <div style={{ fontSize: 10, color: T.muted }}>{OFFER.biz}{s.used ? ' · Used' : ''}</div>
-        <div style={{ display: 'flex', gap: 4, marginTop: 8 }}>
-          {Array.from({ length: 10 }).map((_, i) => (
-            <div key={i} style={{ flex: 1, height: 14, borderRadius: 4, background: i < s.stamps + 2 ? T.teal : 'rgba(255,255,255,0.08)', outline: (i === 2 || i === 5 || i === 9) ? `1px solid ${T.orange}` : 'none' }} />
-          ))}
+        <div style={{ position: 'relative', height: 14, borderRadius: 4, background: 'rgba(255,255,255,0.08)', marginTop: 8 }}>
+          <div style={{ position: 'absolute', inset: 0, width: `${Math.min(100, (pts / 300) * 100)}%`, borderRadius: 4, background: T.teal }} />
+          {TIERS.map(t => <div key={t.name} style={{ position: 'absolute', top: 0, bottom: 0, left: `${(t.at / 300) * 100}%`, width: 2, background: T.orange }} />)}
+        </div>
+        <div style={{ position: 'relative', height: 12, marginTop: 2 }}>
+          {TIERS.map(t => <div key={t.name} style={{ position: 'absolute', right: `${100 - (t.at / 300) * 100}%`, fontSize: 8, color: T.muted, whiteSpace: 'nowrap', paddingRight: 2 }}>{t.name} ${t.at}</div>)}
         </div>
         <div style={{ fontSize: 9, color: T.muted, marginTop: 3 }}>
-          {s.stamps + 2} visit points · {s.stamps + 2 >= 10 ? 'Gold' : s.stamps + 2 >= 6 ? 'Silver' : s.stamps + 2 >= 3 ? 'Bronze' : 'Starter'}. Next reward at {s.stamps + 2 < 3 ? '3 points: a free small item' : s.stamps + 2 < 6 ? '6 points: a better item' : s.stamps + 2 < 10 ? '10 points: a free entree' : 'Gold: all rewards unlocked'}
+          {pts} points · {tierNow}. {nextTier ? `Next reward at ${nextTier.at} points: ${nextTier.reward}. ${nextTier.at - pts} to go.` : 'Gold: all rewards unlocked'}
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', marginTop: 10 }}>
           <Qr value={token} size={big ? 170 : 110} />
@@ -159,22 +172,30 @@ export function LocalPassFlow() {
           <div style={{ fontSize: 9, color: T.teal, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Staff screen</div>
           <div style={{ fontSize: 13, fontWeight: 800, color: T.text }}>{memberLabel}</div>
           <div style={{ fontSize: 11, color: T.text }}>{OFFER.text}</div>
-          <div style={{ fontSize: 10, color: T.muted }}>Check that the label matches the pass. Each offer works once.</div>
-          <button style={btn(T.teal)} onClick={() => { go(5, { stamps: s.stamps + 1, used: true }); flash('Pass updated'); }}>Confirm visit</button>
+          <div style={{ fontSize: 10, color: T.muted }}>Check that the label matches the pass. Each offer works once. Type the check subtotal before tax and tip.</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ fontSize: 14, fontWeight: 800, color: T.text }}>$</span>
+            <input inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value.replace(/[^0-9.]/g, '').slice(0, 7))} aria-label="Check subtotal in dollars" style={{ flex: 1, padding: '8px 10px', borderRadius: 8, border: `1px solid ${T.border}`, background: T.surface2, color: T.text, fontSize: 16, fontWeight: 800, fontFamily: 'JetBrains Mono, monospace' }} />
+          </div>
+          <div style={{ fontSize: 9, color: T.muted }}>Busy counter? Tap a range instead. It credits the low end.</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 4 }}>
+            {BRACKETS.map(b => <button key={b.label} style={ghost} onClick={() => setAmount(String(b.credit))}>{b.label}</button>)}
+          </div>
+          <button style={btn(T.teal)} disabled={!(Math.floor(Number(amount)) > 0)} onClick={() => { const d = Math.min(1000, Math.floor(Number(amount))); go(5, { spend: s.spend + d, used: true }); flash(`+${d} points`); }}>Confirm and add {Math.floor(Number(amount)) > 0 ? Math.floor(Number(amount)) : 0} points</button>
         </div>
       )}
 
       {/* Step 5: pass refreshed */}
       {s.step >= 5 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ fontSize: 9, color: T.green, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Step 5 · Visit confirmed, pass refreshed</div>
+          <div style={{ fontSize: 9, color: T.green, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Step 5 · Purchase confirmed, pass refreshed</div>
           {passCard(false)}
           <button style={ghost} onClick={() => setS(fresh())}>Replay the flow</button>
         </div>
       )}
 
       <div style={{ fontSize: 9, color: T.faint, lineHeight: 1.4 }}>
-        Points record visits and never buy a chance at a prize. You start with 2 points, each staff-confirmed visit adds 1, and every level is a guaranteed reward. The code on the pass holds only a random ID. The server decides what it is worth, and the staff confirm tap is the visit that counts.
+        Points record dollars spent and never buy a chance at a prize. You start with 20 points. Each confirmed dollar adds 1, and every level is a guaranteed reward. Each merchant sets its own steps, about 2, 6 and 12 average checks. This demo shows a $25 check, so Bronze is $50, Silver $150 and Gold $300. The code on the pass holds only a random ID. The server decides what it is worth, and the staff confirmation is the purchase that counts.
       </div>
 
       {toast && (

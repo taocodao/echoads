@@ -4,7 +4,6 @@
  * iOS equivalent: WalletView + QRCodeView (SwiftUI)
  */
 import { useState } from 'react';
-import { REDEMPTION_CATALOG, type RedemptionItem } from '../lib/sharedTypes';
 import { MemberQRCard } from './MemberQRCard';
 import { LocalPassFlow } from './LocalPassFlow';
 
@@ -24,27 +23,28 @@ interface WalletTabProps {
 const SECTIONS = [
   { key: 'pass' as const,    label: '🎫 Pass'     },
   { key: 'qr' as const,      label: '📲 My QR'    },
-  { key: 'points' as const,  label: '🎟 Redeem'   },
+  { key: 'points' as const,  label: '🏅 Badges'   },
   { key: 'coupons' as const, label: '🏷 Coupons'  },
   { key: 'cards' as const,   label: '🪪 Cards'    },
 ];
 type Section = typeof SECTIONS[number]['key'];
 
-export function WalletTab({ points, claimedCoupons, joinedClubs }: WalletTabProps) {
-  const [redeemedIds, setRedeemedIds] = useState<Set<string>>(new Set());
-  const [activeSection, setActiveSection] = useState<Section>('pass');
+const BADGES = [
+  { name: 'Rookie', emoji: '🥉', at: 500 },
+  { name: 'Starter', emoji: '🎽', at: 1000 },
+  { name: 'Superfan', emoji: '📣', at: 2000 },
+  { name: 'Hall of Fame', emoji: '🏆', at: 5000 },
+];
 
-  const handleRedeem = (item: RedemptionItem) => {
-    if (points < item.pointsCost || redeemedIds.has(item.id)) return;
-    setRedeemedIds(prev => new Set([...prev, item.id]));
-  };
+export function WalletTab({ points, claimedCoupons, joinedClubs }: WalletTabProps) {
+  const [activeSection, setActiveSection] = useState<Section>('pass');
 
   return (
     <div style={{ height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
       {/* Header */}
       <div style={{ fontSize: 11, fontWeight: 700, color: T.orange, textTransform: 'uppercase', letterSpacing: '.08em' }}>
-        💳 Wallet & Points
+        💳 Wallet & Play Score
       </div>
 
       {/* Points balance card */}
@@ -56,18 +56,18 @@ export function WalletTab({ points, claimedCoupons, joinedClubs }: WalletTabProp
       }}>
         <div>
           <div style={{ fontSize: 9, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>
-            Arenza Points
+            Play Score
           </div>
           <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 34, fontWeight: 900, color: T.gold, lineHeight: 1 }}>
             {points.toLocaleString()}
           </div>
           <div style={{ fontSize: 9, color: T.muted, marginTop: 4 }}>
-            Redeemable at {joinedClubs.length || 6} sponsor locations
+            Leaderboard score only. It is never spent and never turns into rewards.
           </div>
         </div>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 32 }}>🏆</div>
-          <div style={{ fontSize: 9, color: T.muted }}>Points Balance</div>
+          <div style={{ fontSize: 9, color: T.muted }}>Play Score</div>
         </div>
       </div>
 
@@ -104,36 +104,30 @@ export function WalletTab({ points, claimedCoupons, joinedClubs }: WalletTabProp
         </div>
       )}
 
-      {/* ── Redemption catalog ── */}
+      {/* ── Play Score badges (display only, nothing is spent) ── */}
       {activeSection === 'points' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ fontSize: 9, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-            Redemption Catalog
+            Play Score Badges
           </div>
-          {REDEMPTION_CATALOG.map(item => {
-            const canAfford = points >= item.pointsCost;
-            const redeemed = redeemedIds.has(item.id);
+          <div style={{ fontSize: 9, color: T.faint, lineHeight: 1.4 }}>
+            Badges show on the leaderboard. They carry no cash value and are not store rewards. Store rewards come only from confirmed purchases on the Pass tab.
+          </div>
+          {BADGES.map(b => {
+            const got = points >= b.at;
             return (
-              <div key={item.id} style={{
+              <div key={b.name} style={{
                 padding: '10px 12px', background: T.surface,
-                border: `1px solid ${redeemed ? T.green : canAfford ? T.orange : T.border}33`,
+                border: `1px solid ${got ? T.gold : T.border}55`,
                 borderRadius: 10, display: 'flex', alignItems: 'center', gap: 10,
-                opacity: canAfford || redeemed ? 1 : 0.55,
+                opacity: got ? 1 : 0.55,
               }}>
-                <span style={{ fontSize: 22 }}>{item.emoji}</span>
+                <span style={{ fontSize: 22 }}>{b.emoji}</span>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: T.text }}>{item.title}</div>
-                  <div style={{ fontSize: 9, color: T.muted }}>{item.description}</div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: T.text }}>{b.name}</div>
+                  <div style={{ fontSize: 9, color: T.muted }}>{b.at.toLocaleString()} Play Score</div>
                 </div>
-                <button onClick={() => handleRedeem(item)} disabled={!canAfford || redeemed} style={{
-                  padding: '5px 10px', borderRadius: 99, fontSize: 9, fontWeight: 700, border: 'none',
-                  cursor: canAfford && !redeemed ? 'pointer' : 'default',
-                  background: redeemed ? `${T.green}22` : canAfford ? T.orange : T.surface2,
-                  color: redeemed ? T.green : canAfford ? '#fff' : T.faint,
-                  transition: 'all 0.2s', whiteSpace: 'nowrap',
-                }}>
-                  {redeemed ? '✅ Used' : `${item.pointsCost.toLocaleString()} pts`}
-                </button>
+                <div style={{ fontSize: 9, fontWeight: 700, color: got ? T.gold : T.faint, whiteSpace: 'nowrap' }}>{got ? 'Earned' : `${Math.max(0, b.at - points).toLocaleString()} to go`}</div>
               </div>
             );
           })}
@@ -162,7 +156,7 @@ export function WalletTab({ points, claimedCoupons, joinedClubs }: WalletTabProp
                 }}>{c.code}</div>
               )}
               <div style={{ fontSize: 8, color: T.faint, marginTop: 4 }}>
-                📲 Show QR at counter — staff scans to redeem
+                📲 Show QR at counter, staff scans it
               </div>
             </div>
           ))}
@@ -176,7 +170,7 @@ export function WalletTab({ points, claimedCoupons, joinedClubs }: WalletTabProp
             <div style={{ textAlign: 'center', padding: '30px 0', color: T.muted }}>
               <div style={{ fontSize: 28, marginBottom: 8 }}>🪪</div>
               <div style={{ fontSize: 11 }}>No loyalty cards yet</div>
-              <div style={{ fontSize: 9, color: T.faint, marginTop: 4 }}>Join business clubs to earn stamps and perks</div>
+              <div style={{ fontSize: 9, color: T.faint, marginTop: 4 }}>Join business clubs to unlock guaranteed rewards</div>
             </div>
           ) : joinedClubs.map((c, i) => (
             <div key={i} style={{
@@ -193,7 +187,7 @@ export function WalletTab({ points, claimedCoupons, joinedClubs }: WalletTabProp
                 <span style={{ marginLeft: 'auto', fontSize: 16 }}>⭐</span>
               </div>
               <div style={{ fontSize: 9, color: T.faint }}>
-                📲 Show QR at {c.businessName} to earn stamps & perks
+                📲 Show QR at {c.businessName} so staff can confirm your purchase
               </div>
             </div>
           ))}
