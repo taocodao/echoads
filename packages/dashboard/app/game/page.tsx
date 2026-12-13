@@ -64,6 +64,9 @@ export default function GamePage() {
 
   // ── Ephemeral UI state ────────────────────────────────────────────────────────
   const [showOnboarding, setShowOnboarding] = useState(false);
+  useEffect(() => {
+    try { if (new URLSearchParams(window.location.search).get('tab') === 'wallet') { setTab('wallet'); setTabUserInteracted(true); setTimeout(() => setTabUserInteracted(false), 120000); } } catch {}
+  }, []);
   const [walletToast, setWalletToast] = useState<string | null>(null);
   const [couponClaimToast, setCouponClaimToast] = useState<{brand: string; offer: string} | null>(null);
   const [showRecap, setShowRecap] = useState(false);

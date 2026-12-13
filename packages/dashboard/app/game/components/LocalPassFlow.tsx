@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
+import { DEFAULT_PROGRAM, loadProgram, PROGRAM_KEY, type ProgramConfig } from '../lib/programDesigner';
 
 const T = {
   bg: '#0d0f14', surface: '#141720', surface2: '#1a1e2a',
@@ -22,15 +23,6 @@ const STEPS = [
 ];
 
 const STORE_KEY = 'arenza_local_pass_demo_v3';
-const STARTER = 20;
-const TIERS = [
-  { name: 'Bronze', at: 50, reward: '$5 off your next visit' },
-  { name: 'Silver', at: 150, reward: '10% off for 30 days' },
-  { name: 'Gold', at: 300, reward: 'a free entree' },
-];
-const BRACKETS = [{ label: '$15 to $30', credit: 15 }, { label: '$30 to $50', credit: 30 }, { label: '$50 and up', credit: 50 }];
-const OFFER = { biz: 'Rooftop Gardens', text: 'Free appetizer with any entree' };
-
 interface PassState { step: number; passId: string; spend: number; used: boolean; via: string; stops: string[]; feedback: boolean; weeks: number }
 const STOPS = [
   { key: 'cafe', name: 'Corner Cafe', amount: 8 },
@@ -38,7 +30,6 @@ const STOPS = [
   { key: 'bar', name: 'Sideline Grill', amount: 30 },
 ];
 const BASE_FUND = 412;
-const PLEDGE = 0.25;
 
 function randomId(n: number) {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -56,9 +47,20 @@ function Qr({ value, size }: { value: string; size: number }) {
 
 export function LocalPassFlow() {
   const [s, setS] = useState<PassState>(fresh);
+  const [prog, setProg] = useState<ProgramConfig>(DEFAULT_PROGRAM);
+  const TIERS = prog.tiers;
+  const OFFER = prog.offer;
+  const STARTER = prog.starter;
+  const GOLD = TIERS[2].at;
+  const PLEDGE = prog.pledge ?? 0;
+  const r5 = (n: number) => Math.max(5, Math.round(n / 5) * 5);
+  const lo = r5(prog.check * 0.6), mid = r5(prog.check * 1.2), hi = r5(prog.check * 2);
+  const BRACKETS = [{ label: `$${lo} to $${mid}`, credit: lo }, { label: `$${mid} to $${hi}`, credit: mid }, { label: `$${hi} and up`, credit: hi }];
   const [ready, setReady] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [amount, setAmount] = useState('30');
+  useEffect(() => { setProg(loadProgram()); }, []);
+  useEffect(() => { setAmount(String(Math.max(1, Math.round(prog.check)))); }, [prog.check]);
   const pts = STARTER + s.spend;
   const tierNow = [...TIERS].reverse().find(t => pts >= t.at)?.name ?? 'Starter';
   const nextTier = TIERS.find(t => pts < t.at);
@@ -97,11 +99,11 @@ export function LocalPassFlow() {
         <div style={{ fontSize: 13, fontWeight: 800, color: s.used ? T.faint : T.text, textDecoration: s.used ? 'line-through' : 'none' }}>{OFFER.text}</div>
         <div style={{ fontSize: 10, color: T.muted }}>{OFFER.biz}{s.used ? ' · Used' : ''}</div>
         <div style={{ position: 'relative', height: 14, borderRadius: 4, background: 'rgba(255,255,255,0.08)', marginTop: 8 }}>
-          <div style={{ position: 'absolute', inset: 0, width: `${Math.min(100, (pts / 300) * 100)}%`, borderRadius: 4, background: T.teal }} />
-          {TIERS.map(t => <div key={t.name} style={{ position: 'absolute', top: 0, bottom: 0, left: `${(t.at / 300) * 100}%`, width: 2, background: T.orange }} />)}
+          <div style={{ position: 'absolute', inset: 0, width: `${Math.min(100, (pts / GOLD) * 100)}%`, borderRadius: 4, background: T.teal }} />
+          {TIERS.map(t => <div key={t.name} style={{ position: 'absolute', top: 0, bottom: 0, left: `${(t.at / GOLD) * 100}%`, width: 2, background: T.orange }} />)}
         </div>
         <div style={{ position: 'relative', height: 12, marginTop: 2 }}>
-          {TIERS.map(t => <div key={t.name} style={{ position: 'absolute', right: `${100 - (t.at / 300) * 100}%`, fontSize: 8, color: T.muted, whiteSpace: 'nowrap', paddingRight: 2 }}>{t.name} ${t.at}</div>)}
+          {TIERS.map(t => <div key={t.name} style={{ position: 'absolute', right: `${100 - (t.at / GOLD) * 100}%`, fontSize: 8, color: T.muted, whiteSpace: 'nowrap', paddingRight: 2 }}>{t.name} ${t.at}</div>)}
         </div>
         <div style={{ fontSize: 9, color: T.muted, marginTop: 3 }}>
           {pts} points · {tierNow}. {nextTier ? `Next reward at ${nextTier.at} points: ${nextTier.reward}. ${nextTier.at - pts} to go.` : 'Gold: all rewards unlocked'}
@@ -116,6 +118,13 @@ export function LocalPassFlow() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, position: 'relative' }}>
+      <div style={{ padding: '8px 10px', background: T.surface, border: `1px solid ${T.border}`, borderRadius: 10, fontSize: 10, color: T.muted, lineHeight: 1.5 }}>
+        <b style={{ color: T.text }}>{prog.merchant}</b> program: {TIERS.map(t => `${t.name} ${t.at}`).join(', ')} points.
+        {prog.bonuses.length > 0 && <> Bonuses: {prog.bonuses.join(', ')}.</>}{' '}
+        <a href="/game/designer" style={{ color: T.teal, fontWeight: 700 }}>{prog.templateId === 'default' ? 'Design your own program' : 'Change this program'}</a>
+        {prog.templateId !== 'default' && <> · <a href="#" style={{ color: T.muted }} onClick={e => { e.preventDefault(); try { localStorage.removeItem(PROGRAM_KEY); } catch {} setProg(DEFAULT_PROGRAM); setS(fresh()); }}>Reset to the default</a></>}
+      </div>
+
       {/* Step bar */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 3 }}>
         {STEPS.map((st, i) => {
@@ -240,11 +249,11 @@ export function LocalPassFlow() {
             {trailDone && <div style={{ fontSize: 10, color: T.green, marginTop: 8, fontWeight: 700 }}>Town Supporter badge earned. 10 bonus points added.</div>}
           </div>
 
-          <div style={{ padding: 12, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12 }}>
+          {prog.pledge !== null && <div style={{ padding: 12, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12 }}>
             <div style={{ fontSize: 9, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Mustang school fund</div>
             <div style={{ fontSize: 20, fontWeight: 900, color: T.text, marginTop: 4 }}>${fund.toFixed(2)}</div>
             <div style={{ fontSize: 10, color: T.muted }}>Each sponsor gives 25 cents per confirmed purchase to the booster club. Fixed amount, no draws. Demo total.</div>
-          </div>
+          </div>}
 
           <div style={{ padding: 12, background: T.surface, border: `1px solid ${T.border}`, borderRadius: 12 }}>
             <div style={{ fontSize: 9, color: T.muted, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Quick feedback</div>
@@ -259,7 +268,7 @@ export function LocalPassFlow() {
       )}
 
       <div style={{ fontSize: 9, color: T.faint, lineHeight: 1.4 }}>
-        Points record dollars spent and never buy a chance at a prize. You start with 20 points. Each confirmed dollar adds 1, and every level is a guaranteed reward. Each merchant sets its own steps, about 2, 6 and 12 average checks. This demo shows a $25 check, so Bronze is $50, Silver $150 and Gold $300. The code on the pass holds only a random ID. The server decides what it is worth, and the staff confirmation is the purchase that counts.
+        Points record dollars spent and never buy a chance at a prize. You start with {STARTER} points. Each confirmed dollar adds 1, and every level is a guaranteed reward. Each merchant sets its own steps, about 2, 6 and 12 average checks. This demo shows a ${prog.check} check, so Bronze is ${TIERS[0].at}, Silver ${TIERS[1].at} and Gold ${TIERS[2].at}. The code on the pass holds only a random ID. The server decides what it is worth, and the staff confirmation is the purchase that counts.
       </div>
 
       {toast && (
