@@ -63,7 +63,7 @@ const GUIDE_STEPS: GuideStep[] = [
   {
     id: 'wallet', icon: '💳', title: 'Wallet',
     desc: 'Store earned rewards, coupons & loyalty cards.',
-    details: 'Your personal vault for everything you\'ve earned. Claimed coupons show with their offer details and promo codes. Your Local Pass tracks dollars spent at each merchant, starting with 20 points, with guaranteed Bronze, Silver and Gold rewards. Play Score badges show here too. Play Score never turns into store rewards.',
+    details: 'Your personal vault for everything you\'ve earned. Claimed coupons show with their offer details and promo codes. Your Local Pass tracks dollars spent at each merchant, starting with a few head start points, with guaranteed Bronze, Silver and Gold rewards. Play Score badges show here too. Play Score never turns into store rewards.',
     color: T.teal, zone: 'tabs', tab: 'wallet',
   },
   {

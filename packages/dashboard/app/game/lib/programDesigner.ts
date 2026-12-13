@@ -33,7 +33,7 @@ export const DEFAULT_PROGRAM: ProgramConfig = {
     { name: 'Silver', at: 150, reward: '10% off for 30 days' },
     { name: 'Gold', at: 300, reward: 'a free entree' },
   ],
-  starter: 20,
+  starter: 10,
   bonuses: [],
   pledge: 0.25,
   offer: { biz: 'Rooftop Gardens', text: 'Free appetizer with any entree' },
@@ -59,6 +59,8 @@ export interface Template {
   defaultName: string;
   check: number;
   costShare: number;
+  /** Average checks needed for Bronze, Silver, Gold. Low ticket shops use a longer ladder. */
+  ladder: [number, number, number];
   rewards: [RewardDef, RewardDef, RewardDef];
   bonuses: BonusDef[];
   gameNight: { offer: string; badge: string };
@@ -69,7 +71,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'coffee', name: 'Coffee shop', icon: '☕', blurb: 'Small check, many visits', defaultName: 'Corner Cafe',
     check: 7, costShare: 0.30,
-    rewards: [{ name: 'a flavor shot or size upgrade', ratio: 1 / 7 }, { name: 'a free drink', ratio: 5 / 7 }, { name: 'a free drink', ratio: 5 / 7 }],
+    ladder: [5, 15, 30],
+    rewards: [{ name: 'a free cookie', ratio: 3 / 7 }, { name: 'a free drink', ratio: 1 }, { name: 'a free drink and pastry', ratio: 1.7 }],
     bonuses: [
       { id: 'streak', label: 'Morning streak', note: '3 weekday mornings (6 to 9 AM) in a row, +5 points', kind: 'streak', value: 5, reach: 0.25 },
       { id: 'afternoon', label: 'Afternoon 1.5x', note: '1.5x points after 2 PM on Tuesday and Thursday', kind: 'mult', value: 1.5, reach: 0.15 },
@@ -79,6 +82,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'pizza', name: 'Pizza place', icon: '🍕', blurb: 'Family orders and game nights', defaultName: 'Mustang Pizza',
     check: 28, costShare: 0.30,
+    ladder: [2, 6, 12],
     rewards: [{ name: 'garlic knots', ratio: 5 / 28 }, { name: 'a large appetizer', ratio: 10 / 28 }, { name: 'a medium 1-topping pizza', ratio: 14 / 28 }],
     bonuses: [
       { id: 'bundle', label: 'Family bundle', note: 'Staff taps the bundle button, +20 points', kind: 'quest', value: 20, reach: 0.15 },
@@ -89,6 +93,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'sportsbar', name: 'Sports bar', icon: '🏈', blurb: 'Built for game nights', defaultName: 'Sideline Grill',
     check: 30, costShare: 0.35,
+    ladder: [2, 6, 12],
     rewards: [{ name: 'a soft pretzel', ratio: 6 / 30 }, { name: 'a basket of wings', ratio: 12 / 30 }, { name: 'a burger meal', ratio: 16 / 30 }],
     bonuses: [
       { id: 'gamenight', label: 'Game night 1.5x', note: '1.5x points on purchases during a stream', kind: 'mult', value: 1.5, reach: 0.30 },
@@ -99,6 +104,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'family', name: 'Family restaurant', icon: '🍽', blurb: 'Bigger checks, slow midweek', defaultName: 'Home Plate Diner',
     check: 35, costShare: 0.33,
+    ladder: [2, 6, 12],
     rewards: [{ name: 'a side or soft drink', ratio: 4 / 35 }, { name: 'a shared appetizer', ratio: 10 / 35 }, { name: 'an entree', ratio: 16 / 35 }],
     bonuses: [
       { id: 'wednesday', label: 'Wednesday 2x', note: '2x points on Wednesdays (slow night)', kind: 'mult', value: 2, reach: 0.12 },
@@ -109,7 +115,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'bakery', name: 'Bakery', icon: '🥐', blurb: 'Morning rush, afternoon lull', defaultName: 'Sweet Crumb Bakery',
     check: 10, costShare: 0.30,
-    rewards: [{ name: 'a specialty donut', ratio: 3 / 10 }, { name: 'a coffee and pastry', ratio: 6 / 10 }, { name: 'an artisan loaf', ratio: 7 / 10 }],
+    ladder: [5, 15, 30],
+    rewards: [{ name: 'a specialty donut', ratio: 0.4 }, { name: 'a coffee and pastry', ratio: 1 }, { name: 'an artisan loaf and a coffee', ratio: 1.6 }],
     bonuses: [
       { id: 'afternoon', label: 'After 2 PM 2x', note: '2x points after 2 PM (moves day-old stock)', kind: 'mult', value: 2, reach: 0.15 },
       { id: 'bundle', label: 'Breakfast bundle', note: 'Staff taps the bundle button, +10 points', kind: 'quest', value: 10, reach: 0.20 },
@@ -119,6 +126,7 @@ export const TEMPLATES: Template[] = [
   {
     id: 'barber', name: 'Barber shop', icon: '💈', blurb: 'Appointments and regulars', defaultName: 'Main Street Barbers',
     check: 30, costShare: 0.30,
+    ladder: [2, 6, 12],
     rewards: [{ name: 'a free beard or neck trim', ratio: 8 / 30 }, { name: 'a free hot towel and styling add-on', ratio: 12 / 30 }, { name: 'half off one haircut', ratio: 15 / 30 }],
     bonuses: [
       { id: 'midweek', label: 'Midweek 1.5x', note: '1.5x points Tuesday to Thursday before 2 PM', kind: 'mult', value: 1.5, reach: 0.20 },
@@ -184,15 +192,20 @@ export interface BuiltProgram {
   verdict: 'ok' | 'warn' | 'stop';
   problems: string[];
   bonusLines: { id: string; label: string; extraPct: number }[];
+  stopShares: number[];
+  ladder: [number, number, number];
 }
 
 export function build(t: Template, a: Answers): BuiltProgram {
   const check = Math.max(5, a.check);
-  const at = [round5(check * 2), round5(check * 6), round5(check * 12)];
+  const at = t.ladder.map(k => round5(check * k));
   const rewardMenu = t.rewards.map(r => Math.max(1, round50c(r.ratio * check)));
   const menuTotal = rewardMenu.reduce((x, y) => x + y, 0);
   const realCost = menuTotal * a.costShare;
-  const baseShare = realCost / at[2];
+  // Check every stopping point, not just Gold: cumulative cost through each level over the spend that unlocks it.
+  let cum = 0;
+  const stopShares = rewardMenu.map((v, i) => { cum += v * a.costShare; return cum / at[i]; });
+  const baseShare = Math.max(...stopShares);
   const bonusLines: BuiltProgram['bonusLines'] = [];
   let extraPoints = 0;
   const problems: string[] = [];
@@ -211,10 +224,11 @@ export function build(t: Template, a: Answers): BuiltProgram {
   const totalShare = baseShare + bonusShare;
   const pct = Math.round(totalShare * 1000) / 10;
   const verdict: BuiltProgram['verdict'] = pct > 5 ? 'stop' : pct > 4 ? 'warn' : 'ok';
-  const starter = Math.min(25, Math.max(10, Math.round(at[0] * 0.4 / 5) * 5));
+  // Starter points stay under a quarter check for low ticket shops, half a check otherwise.
+  const starter = Math.max(1, Math.floor((check < 12 ? 0.25 : 0.5) * check));
   const names = ['Bronze', 'Silver', 'Gold'];
   const tiers = t.rewards.map((r, i) => ({ name: names[i], at: at[i], reward: r.name }));
-  return { tiers, starter, rewardMenu, menuTotal, realCost, baseShare, bonusShare, totalShare, verdict, problems, bonusLines };
+  return { tiers, starter, rewardMenu, menuTotal, realCost, baseShare, bonusShare, totalShare, verdict, problems, bonusLines, stopShares, ladder: t.ladder };
 }
 
 /** The "ask the AI to bring it under 4%" step: drop the costliest enabled bonus until it passes. */
@@ -232,7 +246,8 @@ export function autoFix(t: Template, a: Answers): Answers {
 
 export interface CaseRow { name: string; share: number; newSales: number; profit: number; rewards: number; fee: number; net: number }
 /** Monthly cases. Assumptions: margin on new sales, 3% placeholder fee on loyalty spend, $150 per 3 month season. */
-export function cases(monthlySales: number, rewardShare: number, margin = 0.35, feeShare = 0.03): CaseRow[] {
+export type PriceMode = 'share' | 'hybrid';
+export function cases(monthlySales: number, rewardShare: number, margin = 0.35, feeShare = 0.03, mode: PriceMode = 'share', check = 25): CaseRow[] {
   const defs = [
     { name: 'Low', share: 0.10, up: 0.03 },
     { name: 'Expected', share: 0.25, up: 0.12 },
@@ -243,7 +258,8 @@ export function cases(monthlySales: number, rewardShare: number, margin = 0.35, 
     const newSales = monthlySales * d.up;
     const profit = newSales * margin;
     const rewards = loyalty * rewardShare;
-    const fee = 150 / 3 + loyalty * feeShare;
+    // Hybrid: $49 flat plus $3 per new customer (assumes 1.5 purchases per new customer in the month).
+    const fee = mode === 'hybrid' ? 49 + 3 * (newSales / Math.max(5, check) / 1.5) : 150 / 3 + loyalty * feeShare;
     return { name: d.name, share: d.share, newSales, profit, rewards, fee, net: profit - rewards - fee };
   });
 }
@@ -273,9 +289,13 @@ export function guardrails(t: Template, a: Answers, b: BuiltProgram): Guardrail[
   const pct = Math.round(b.totalShare * 1000) / 10;
   const rising = b.tiers[0].at < b.tiers[1].at && b.tiers[1].at < b.tiers[2].at;
   const ratio = b.tiers[2].at / Math.max(5, a.check);
+  const lo = t.ladder[2] * 0.75, hi = t.ladder[2] * 1.25;
+  const worst = Math.round(Math.max(...b.stopShares) * 1000) / 10;
   return [
     { label: 'Reward cost within the cap', ok: pct <= 5, detail: `${pct.toFixed(1)}% (aim under 4%, hard stop 5%)` },
-    { label: 'Steps rise and fit your check', ok: rising && ratio >= 9 && ratio <= 15, detail: `Gold is ${ratio.toFixed(0)} average checks` },
+    { label: 'Steps rise and fit your check', ok: rising && ratio >= lo && ratio <= hi, detail: `Bronze, Silver, Gold at ${t.ladder.join(', ')} average checks` },
+    { label: 'Every level is within the cap', ok: worst <= 5, detail: `Costliest level ${worst.toFixed(1)}% of the spend that unlocks it` },
+    { label: 'Starter points stay small', ok: b.starter <= (a.check < 12 ? 0.25 : 0.5) * a.check + 0.001, detail: `${b.starter} points, never enough for Bronze on the first purchase` },
     { label: 'Points only from confirmed purchases', ok: true, detail: 'Staff keypad, 1 point per $1' },
     { label: 'No chance, every reward guaranteed', ok: true, detail: 'No draws, wheels or random prizes' },
     { label: 'Play never converts to store points or cash', ok: true, detail: 'Play earns Play Score and badges only' },

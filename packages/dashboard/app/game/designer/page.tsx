@@ -56,7 +56,8 @@ export default function DesignerPage() {
 
   const built = useMemo(() => (tpl && ans ? build(tpl, ans) : null), [tpl, ans]);
   const pct = built ? Math.round(built.totalShare * 1000) / 10 : 0;
-  const rows = useMemo(() => (built ? cases(sales, built.totalShare) : []), [built, sales]);
+  const [priceMode, setPriceMode] = useState<'share' | 'hybrid'>('share');
+  const rows = useMemo(() => (built ? cases(sales, built.totalShare, 0.35, 0.03, priceMode, ans?.check ?? 25) : []), [built, sales, priceMode, ans]);
 
   useEffect(() => () => { timers.current.forEach(clearTimeout); }, []);
   const later = (fn: () => void, ms: number) => { timers.current.push(setTimeout(fn, ms)); };
@@ -233,7 +234,7 @@ export default function DesignerPage() {
                       </tbody>
                     </table>
                     <div style={{ fontSize: 12, color: T.muted, marginTop: 8, lineHeight: 1.5 }}>
-                      Steps are about 2, 6 and 12 average checks. New fans start with {built.starter} points after the first confirmed purchase. Estimates leave out starter and referral points.
+                      Steps are set at {built.ladder.join(', ')} average checks. New fans start with {built.starter} point{built.starter === 1 ? '' : 's'}, never enough for Bronze on the first purchase. Estimates leave out starter and referral points.
                     </div>
                   </div>
 
@@ -337,6 +338,11 @@ export default function DesignerPage() {
                     <div style={label}>What it could mean per month</div>
                     <div style={{ fontSize: 12, color: T.muted }}>Monthly sales: ${sales.toLocaleString()}</div>
                   </div>
+                  <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
+                    {([['share', '3% of loyalty spend plus setup (current)'], ['hybrid', '$49 flat plus $3 per new customer (proposed)']] as const).map(([k, l]) => (
+                      <button key={k} onClick={() => setPriceMode(k)} style={{ ...ghost, fontSize: 12, padding: '6px 10px', borderColor: priceMode === k ? T.orange : T.border, color: priceMode === k ? T.orange : T.text }}>{l}</button>
+                    ))}
+                  </div>
                   <input type="range" min={10000} max={80000} step={5000} value={sales} onChange={e => setSales(Number(e.target.value))} style={{ width: '100%', marginTop: 8, accentColor: T.orange }} aria-label="Monthly sales" />
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, marginTop: 6, minWidth: 460 }}>
@@ -354,7 +360,7 @@ export default function DesignerPage() {
                     </table>
                   </div>
                   <div style={{ fontSize: 11, color: T.faint, marginTop: 6, lineHeight: 1.5 }}>
-                    Assumes 35% margin on new sales, a placeholder 3% Arenza share of loyalty spend and $150 per 3 month season. New sales are assumptions, not results. If few purchases are truly new, the net can be negative.
+                    Assumes 35% margin on new sales. Current: a placeholder 3% Arenza share of loyalty spend and $150 per 3 month season. Proposed: $49 a month plus $3 per new customer, counting 1.5 purchases per new customer. New sales are assumptions, not results. If few purchases are truly new, the net can be negative.
                   </div>
                 </div>
 
