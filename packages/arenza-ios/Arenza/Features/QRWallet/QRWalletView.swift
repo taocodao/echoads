@@ -1,7 +1,7 @@
 // QRWalletView.swift — Arenza
 // 4-tab wallet matching web demo WalletTab exactly:
 //   📲 My QR   →  MembershipQRView (scannable QR + stamps + coupons)
-//   🎟 Redeem  →  points redemption catalog
+//   🏅 Badges  →  Play Score badges (display only, no rewards)
 //   🏷 Coupons →  ad-claimed coupons
 //   🪪 Cards   →  sponsor loyalty cards
 
@@ -17,7 +17,7 @@ struct QRWalletView: View {
     enum WalletSection: String, CaseIterable {
         case pass    = "🎫 Pass"
         case qr      = "📲 My QR"
-        case redeem  = "🎟 Redeem"
+        case redeem  = "🏅 Badges"
         case coupons = "🏷 Coupons"
         case cards   = "🪪 Cards"
     }
@@ -124,13 +124,18 @@ struct QRWalletView: View {
 
     private var redeemSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionHeader("Redemption Catalog")
-            ForEach(wallet.activeRewards) { reward in
-                RewardRowView(reward: reward)
-                    .onTapGesture { selectedReward = reward }
-            }
-            if wallet.activeRewards.isEmpty {
-                emptyState(emoji: "🎰", title: "No active rewards", subtitle: "Watch a game and play games to earn rewards")
+            sectionHeader("Badges")
+            Text("Play Score is for the leaderboard and badges. It is never spent and never becomes store points or rewards.")
+                .font(.system(size: 10)).foregroundColor(Color(arenza: "#8892b0"))
+            ForEach([("Rookie", 500), ("Starter", 1000), ("Superfan", 2000), ("Hall of Fame", 5000)], id: \.0) { b in
+                HStack {
+                    Text(b.0).font(.system(size: 12, weight: .bold)).foregroundColor(.white)
+                    Spacer()
+                    Text("\(b.1) Play Score").font(.system(size: 10)).foregroundColor(Color(arenza: "#8892b0"))
+                }
+                .padding(12)
+                .background(Color(arenza: "#141720"))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
             }
         }
     }

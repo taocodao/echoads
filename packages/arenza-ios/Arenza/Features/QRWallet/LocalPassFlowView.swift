@@ -8,7 +8,7 @@ import CoreImage.CIFilterBuiltins
 struct LocalPassFlowView: View {
     @AppStorage("arenza_local_pass_step") private var step: Int = 0
     @AppStorage("arenza_local_pass_id") private var passId: String = ""
-    @AppStorage("arenza_local_pass_stamps") private var stamps: Int = 0
+    @AppStorage("arenza_local_pass_points_v2") private var points: Int = 20
     @AppStorage("arenza_local_pass_used") private var used: Bool = false
     @State private var toast: String? = nil
 
@@ -25,7 +25,7 @@ struct LocalPassFlowView: View {
         VStack(spacing: 10) {
             stepBar
             content
-            Text("The code on the pass holds only a random ID. The server decides what it is worth, and the staff confirm tap is the visit that counts.")
+            Text("The code on the pass holds only a random ID. Points come only from purchases staff confirm, 1 point per dollar. The 20 starter points are progress, never money off.")
                 .font(.system(size: 9)).foregroundColor(Color(arenza: "#4a5568"))
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let t = toast {
@@ -98,18 +98,22 @@ struct LocalPassFlowView: View {
                 caption("Staff screen")
                 Text(memberLabel).font(.system(size: 13, weight: .heavy)).foregroundColor(.white)
                 Text(offerText).font(.system(size: 11)).foregroundColor(.white)
-                Text("Check that the label matches the pass. Each offer works once.")
+                Text("Check the label matches the pass, then enter the subtotal before tax and tip.")
                     .font(.system(size: 10)).foregroundColor(Color(arenza: "#8892b0"))
-                action("Confirm visit", "#00c9b1") {
-                    stamps += 1; used = true; step = 5; flash("Pass updated")
+                ForEach([("$15 to $30", 15), ("$30 to $50", 30), ("$50 and up", 50)], id: \.0) { r in
+                    action("Confirm purchase: \(r.0)", "#00c9b1") {
+                        points += r.1; used = true; step = 5; flash("+\(r.1) points")
+                    }
                 }
+                Text("Range buttons credit the low end. Staff can reverse an entry within 24 hours.")
+                    .font(.system(size: 9)).foregroundColor(Color(arenza: "#4a5568"))
             }
         default:
             VStack(spacing: 8) {
-                caption("Step 5 · Visit confirmed, pass refreshed")
+                caption("Step 5 · Purchase confirmed, pass refreshed")
                 passCard(big: false)
                 action("Replay the flow", "#1a1e2a") {
-                    step = 0; stamps = 0; used = false; passId = Self.randomId(10)
+                    step = 0; points = 20; used = false; passId = Self.randomId(10)
                 }
             }
         }
@@ -131,14 +135,10 @@ struct LocalPassFlowView: View {
                     .foregroundColor(used ? Color(arenza: "#4a5568") : .white)
                     .strikethrough(used)
                 Text(offerBiz + (used ? " · Used" : "")).font(.system(size: 10)).foregroundColor(Color(arenza: "#8892b0"))
-                HStack(spacing: 4) {
-                    ForEach(0..<9, id: \.self) { i in
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(i < stamps ? Color(arenza: "#00c9b1") : Color.white.opacity(0.08))
-                            .frame(height: 14)
-                    }
-                }.padding(.top, 4)
-                Text("\(stamps)/9 visits").font(.system(size: 9)).foregroundColor(Color(arenza: "#8892b0"))
+                ProgressView(value: Double(min(points, 300)), total: 300)
+                    .tint(Color(arenza: "#00c9b1")).padding(.top, 4)
+                Text("\(points) points · Bronze 50 ($5 off) · Silver 150 (10% off for 30 days) · Gold 300 (free entree)")
+                    .font(.system(size: 9)).foregroundColor(Color(arenza: "#8892b0"))
                 HStack {
                     Spacer()
                     if let img = Self.qrImage(token) {
