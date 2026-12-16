@@ -133,7 +133,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 .subnav-links a:hover::after { transform: scaleX(1); }
 
 /* ---------- Hero ---------- */
-.hero { position: relative; padding: 132px 0 72px; overflow: clip; }
+.hero { position: relative; padding: 112px 0 28px; overflow: clip; }
 .hero-bg { position: absolute; inset: 0; z-index: 0; }
 .hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; opacity: .7; }
 .hero-bg::after {
@@ -143,7 +143,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
     linear-gradient(90deg, rgba(10, 14, 26, .94) 0%, rgba(10, 14, 26, .7) 42%, rgba(10, 14, 26, .5) 100%);
 }
 .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
-.hero h1 { font-size: clamp(46px, 5.2vw, 72px); line-height: .95; margin-bottom: 26px; }
+.hero h1 { font-size: clamp(46px, 5.2vw, 72px); line-height: .95; margin-bottom: 16px; }
 .split .line { display: block; white-space: nowrap; overflow: hidden; padding-top: .06em; }
 .split .line > span { display: block; }
 .js .split .line > span { transform: translateY(105%); animation: lineUp .95s var(--ease) forwards; }
@@ -156,8 +156,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 .js .hero-copy > .checks { animation-delay: .59s; }
 .js .stage { opacity: 0; animation: fadeUp 1s var(--ease) .3s forwards; }
 
-.cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
-.checks { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 30px; font-size: 14.5px; font-weight: 600; color: #D5DBE8; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.checks { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 18px; font-size: 14.5px; font-weight: 600; color: #D5DBE8; }
 .checks li { display: flex; align-items: center; gap: 9px; }
 .checks li::before { content: ""; width: 11px; height: 6px; border-left: 2px solid var(--teal); border-bottom: 2px solid var(--teal); transform: rotate(-45deg) translateY(-2px); }
 
