@@ -131,6 +131,7 @@ export default function HubPage() {
     <div style={{ background: T.bg, color: T.text, fontFamily: 'system-ui, sans-serif' }}>
       <div role="note" style={{ background: T.s2, color: T.gold, fontSize: 12, fontWeight: 700, padding: '4px 10px', textAlign: 'center' }}>Sample data. {SHOP} is a made up coffee shop. Not a live merchant.</div>
       <div style={{ padding: '12px 16px', display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', borderBottom: `1px solid ${T.border}` }}>
+        <a href="/" style={{ ...btn, textDecoration: 'none' }}>&larr; Back to home</a>
         <b style={{ marginRight: 'auto' }}>Arenza Loyalty Hub</b>
         <button style={btn} onClick={() => go(i - 1)} disabled={i === 0}>Back</button>
         {playing ? <button style={{ ...btn, background: T.orange }} onClick={pause}>Pause</button> : <button style={{ ...btn, background: T.orange }} onClick={() => play(i)}>Play</button>}
@@ -152,7 +153,7 @@ export default function HubPage() {
           </div>
           <div style={{ flex: '0 0 auto' }}><Phone s={s} /></div>
         </div>
-        <div style={{ textAlign: 'center', color: T.muted, fontSize: 12, margin: '18px 0' }}>Play earns badges and non cash perks only. Terms are open. <a href="/game/designer" style={{ color: T.teal }}>Design your own program</a></div>
+        <div style={{ textAlign: 'center', color: T.muted, fontSize: 12, margin: '18px 0' }}>Play earns badges and non cash perks only. Terms are open. <a href="/game/designer" style={{ color: T.teal }}>Design your own program</a> · <a href="/" style={{ color: T.teal }}>Back to the landing page</a></div>
       </div>
     </div>
   );
