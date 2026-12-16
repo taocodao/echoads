@@ -404,6 +404,9 @@ export default function DesignerPage() {
             </div>
 
             {publishing >= 3 && (
+              <a href="/game/hub" style={{ alignSelf: 'flex-start', background: T.orange, color: '#fff', fontWeight: 800, fontSize: 14, borderRadius: 10, padding: '10px 16px', textDecoration: 'none' }}>See it run in your hub (sample)</a>
+            )}
+            {publishing >= 3 && (
               <div className="dz-two dz-in">
                 <div style={card}>
                   <div style={label}>What a fan sees (try it)</div>
