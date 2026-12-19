@@ -21,6 +21,11 @@ export interface ProgramConfig {
   badge?: { title: string; emoji: string };
   perks?: string[];
   play?: { content: string; interactions: number; window: string };
+  /** Optional, set by the designer. Older saved programs do not have them. */
+  visitGap?: number;
+  atRiskDays?: number;
+  lapsedDays?: number;
+  expiry?: string;
 }
 
 export const DEFAULT_PROGRAM: ProgramConfig = {
@@ -65,6 +70,10 @@ export interface Template {
   bonuses: BonusDef[];
   gameNight: { offer: string; badge: string };
   emblem: string;
+  /** Typical days between visits for a regular. Estimated, to be tested in the pilot. */
+  visitGap: number;
+  tierNames: [string, string, string];
+  perks: string[];
 }
 
 export const TEMPLATES: Template[] = [
@@ -78,6 +87,8 @@ export const TEMPLATES: Template[] = [
       { id: 'afternoon', label: 'Afternoon 1.5x', note: '1.5x points after 2 PM on Tuesday and Thursday', kind: 'mult', value: 1.5, reach: 0.15 },
     ],
     gameNight: { offer: 'Free cookie with any drink during the game', badge: 'Halftime Latte' }, emblem: '☕',
+    visitGap: 7, tierNames: ['Sipper', 'Local', 'Legend'] as [string, string, string],
+    perks: ['Skip the line recognition', 'Secret menu access', 'Advance holiday ordering', 'Name on the wall plaque'],
   },
   {
     id: 'pizza', name: 'Pizza place', icon: '🍕', blurb: 'Family orders and game nights', defaultName: 'Mustang Pizza',
@@ -89,6 +100,8 @@ export const TEMPLATES: Template[] = [
       { id: 'tuesday', label: 'Tuesday 1.5x', note: '1.5x points on Tuesdays', kind: 'mult', value: 1.5, reach: 0.15 },
     ],
     gameNight: { offer: 'Free garlic knots with any large pizza tonight', badge: 'Pizza Night Regular' }, emblem: '🍕',
+    visitGap: 14, tierNames: ['Slice', 'Half Pie', 'Whole Pie'] as [string, string, string],
+    perks: ['Skip the line recognition', 'Secret menu access', 'Advance holiday ordering', 'Name on the wall plaque'],
   },
   {
     id: 'sportsbar', name: 'Sports bar', icon: '🏈', blurb: 'Built for game nights', defaultName: 'Sideline Grill',
@@ -100,6 +113,8 @@ export const TEMPLATES: Template[] = [
       { id: 'addon', label: 'Food add-on', note: 'Staff taps the add-on button, +15 points', kind: 'quest', value: 15, reach: 0.30 },
     ],
     gameNight: { offer: 'Free soft pretzel with any entree tonight', badge: 'Game Night Regular' }, emblem: '🏆',
+    visitGap: 14, tierNames: ['Rookie', 'Starter', 'All Star'] as [string, string, string],
+    perks: ['Priority line recognition', 'Reservation priority', 'Secret menu access', 'Name on the wall plaque'],
   },
   {
     id: 'family', name: 'Family restaurant', icon: '🍽', blurb: 'Bigger checks, slow midweek', defaultName: 'Home Plate Diner',
@@ -111,6 +126,8 @@ export const TEMPLATES: Template[] = [
       { id: 'dessert', label: 'Dessert add-on', note: 'Staff taps the dessert button, +10 points', kind: 'quest', value: 10, reach: 0.25 },
     ],
     gameNight: { offer: 'Free dessert for the table on school game nights', badge: 'School Night Regular' }, emblem: '🍽',
+    visitGap: 14, tierNames: ['Guest', 'Favorite', 'Family'] as [string, string, string],
+    perks: ['Reservation priority', 'Secret menu access', 'Advance holiday ordering', 'Name on the wall plaque'],
   },
   {
     id: 'bakery', name: 'Bakery', icon: '🥐', blurb: 'Morning rush, afternoon lull', defaultName: 'Sweet Crumb Bakery',
@@ -122,6 +139,8 @@ export const TEMPLATES: Template[] = [
       { id: 'bundle', label: 'Breakfast bundle', note: 'Staff taps the bundle button, +10 points', kind: 'quest', value: 10, reach: 0.20 },
     ],
     gameNight: { offer: 'Free cookie the morning after a win', badge: 'Morning After' }, emblem: '🥐',
+    visitGap: 7, tierNames: ['Crumb', 'Loaf', 'Baker'] as [string, string, string],
+    perks: ['Skip the line recognition', 'Secret menu access', 'Advance holiday ordering', 'Name on the wall plaque'],
   },
   {
     id: 'barber', name: 'Barber shop', icon: '💈', blurb: 'Appointments and regulars', defaultName: 'Main Street Barbers',
@@ -133,8 +152,16 @@ export const TEMPLATES: Template[] = [
       { id: 'product', label: 'Product add-on', note: 'Staff taps the product button, +10 points', kind: 'quest', value: 10, reach: 0.15 },
     ],
     gameNight: { offer: 'Free neck trim with any cut during the game', badge: 'Fresh Cut Regular' }, emblem: '💈',
+    visitGap: 28, tierNames: ['Clean Cut', 'Sharp', 'Master'] as [string, string, string],
+    perks: ['Preferred chair or stylist', 'Reservation priority', 'Secret menu access', 'Name on the wall plaque'],
   },
 ];
+
+export const EXPIRY_RULE = 'Points expire after 12 months with no visit. One reminder goes out 30 days before. Staff corrections never expire or start messages.';
+export const REAL_COST_NOTE = 'Menu value is what the rewards would sell for. Real cost is what they cost you to make.';
+
+/** Days of no visit before a member is At risk and Lapsed, from how often a regular visits. Estimated until tested. */
+export const gapThresholds = (gap: number) => ({ atRisk: Math.round(gap * 3), lapsed: Math.round((gap * 30) / 7 / 5) * 5 || 5 });
 
 export const PERKS = ['Priority line recognition', 'Reservation priority', 'Secret menu access', 'Preferred chair or stylist', 'Advance holiday ordering', 'Name on the wall plaque'];
 
@@ -157,6 +184,7 @@ export interface Answers {
   perks: string[];
   content: string;
   interactions: number;
+  visitGap: number;
 }
 
 export const GOALS: { key: Answers['goal']; label: string }[] = [
@@ -168,7 +196,7 @@ export const GOALS: { key: Answers['goal']; label: string }[] = [
 
 export function answersFor(t: Template): Answers {
   const enabled: Record<string, boolean> = {};
-  const out: Answers = { name: t.defaultName, check: t.check, costShare: t.costShare, goal: 'visits', pledge: true, gameNight: true, enabled, perks: [PERKS[0]], content: 'sports', interactions: 2 };
+  const out: Answers = { name: t.defaultName, check: t.check, costShare: t.costShare, goal: 'visits', pledge: true, gameNight: true, enabled, perks: [t.perks[0]], content: 'sports', interactions: 2, visitGap: t.visitGap };
   // Start with as many bonuses as fit under the 4% aim.
   for (const b of t.bonuses) {
     enabled[b.id] = true;
@@ -177,6 +205,7 @@ export function answersFor(t: Template): Answers {
   return out;
 }
 
+export const STARTER_SHARE = 0.28;
 const round5 = (n: number) => Math.max(5, Math.round(n / 5) * 5);
 const round50c = (n: number) => Math.round(n * 2) / 2;
 
@@ -224,9 +253,9 @@ export function build(t: Template, a: Answers): BuiltProgram {
   const totalShare = baseShare + bonusShare;
   const pct = Math.round(totalShare * 1000) / 10;
   const verdict: BuiltProgram['verdict'] = pct > 5 ? 'stop' : pct > 4 ? 'warn' : 'ok';
-  // Starter points stay under a quarter check for low ticket shops, half a check otherwise.
-  const starter = Math.max(1, Math.floor((check < 12 ? 0.25 : 0.5) * check));
-  const names = ['Bronze', 'Silver', 'Gold'];
+  // One starter rule: about 28 percent of Bronze (the research range is 20 to 30 percent), never enough for Bronze on the first purchase.
+  const starter = Math.max(1, Math.min(at[0] - 1, Math.round(STARTER_SHARE * at[0])));
+  const names = t.tierNames;
   const tiers = t.rewards.map((r, i) => ({ name: names[i], at: at[i], reward: r.name }));
   return { tiers, starter, rewardMenu, menuTotal, realCost, baseShare, bonusShare, totalShare, verdict, problems, bonusLines, stopShares, ladder: t.ladder };
 }
@@ -279,6 +308,10 @@ export function toConfig(t: Template, a: Answers, b: BuiltProgram): ProgramConfi
     offer: { biz: name, text: a.gameNight ? t.gameNight.offer : 'Free side with any entree' },
     badge: { title: t.gameNight.badge, emoji: t.emblem },
     perks: a.perks,
+    visitGap: a.visitGap,
+    atRiskDays: gapThresholds(a.visitGap).atRisk,
+    lapsedDays: gapThresholds(a.visitGap).lapsed,
+    expiry: EXPIRY_RULE,
     ...(a.gameNight ? { play: { content: a.content, interactions: a.interactions, window: (CONTENT_TYPES.find(c => c.key === a.content) ?? CONTENT_TYPES[0]).window } } : {}),
   };
 }
@@ -293,13 +326,15 @@ export function guardrails(t: Template, a: Answers, b: BuiltProgram): Guardrail[
   const worst = Math.round(Math.max(...b.stopShares) * 1000) / 10;
   return [
     { label: 'Reward cost within the cap', ok: pct <= 5, detail: `${pct.toFixed(1)}% (aim under 4%, hard stop 5%)` },
-    { label: 'Steps rise and fit your check', ok: rising && ratio >= lo && ratio <= hi, detail: `Bronze, Silver, Gold at ${t.ladder.join(', ')} average checks` },
+    { label: 'Steps rise and fit your check', ok: rising && ratio >= lo && ratio <= hi, detail: `${b.tiers.map(x => x.name).join(', ')} at ${t.ladder.join(', ')} average checks` },
     { label: 'Every level is within the cap', ok: worst <= 5, detail: `Costliest level ${worst.toFixed(1)}% of the spend that unlocks it` },
-    { label: 'Starter points stay small', ok: b.starter <= (a.check < 12 ? 0.25 : 0.5) * a.check + 0.001, detail: `${b.starter} points, never enough for Bronze on the first purchase` },
+    { label: 'Starter points stay small', ok: b.starter <= 0.3 * b.tiers[0].at + 0.001 && b.starter < b.tiers[0].at, detail: `${b.starter} points, about ${Math.round((b.starter / b.tiers[0].at) * 100)}% of ${b.tiers[0].name} (target 20 to 30%), never enough for ${b.tiers[0].name} on the first purchase` },
     { label: 'Points only from confirmed purchases', ok: true, detail: 'Staff keypad, 1 point per $1' },
     { label: 'No chance, every reward guaranteed', ok: true, detail: 'No draws, wheels or random prizes' },
     { label: 'Play never converts to store points or cash', ok: true, detail: 'Play earns Play Score and badges only' },
-    { label: 'Messages capped', ok: true, detail: '2 a week, none from 9 PM to 8 AM' },
+    { label: 'Messages capped', ok: true, detail: '2 a week, none from 9 PM to 8 AM, quiet pass updates do not count' },
+    { label: 'Expiry stated up front', ok: true, detail: EXPIRY_RULE },
+    { label: 'Texts need a ticked consent box', ok: true, detail: 'Unchecked by default, time stamped, opt out honored' },
   ];
 }
 

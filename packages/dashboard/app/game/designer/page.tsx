@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  TEMPLATES, GOALS, BANNED_TRIES, PERKS, CONTENT_TYPES, guardrails, PROGRAM_KEY, PASS_STORE_KEY,
+  TEMPLATES, GOALS, BANNED_TRIES, CONTENT_TYPES, guardrails, PROGRAM_KEY, PASS_STORE_KEY, EXPIRY_RULE, gapThresholds,
   answersFor, build, autoFix, cases, toConfig,
   type Answers, type Template,
 } from '../lib/programDesigner';
@@ -90,6 +90,11 @@ export default function DesignerPage() {
     [1, 2, 3].forEach(n => later(() => setPublishing(n), 650 * n));
   };
 
+  const saveProgram = () => {
+    if (!tpl || !ans || !built) return;
+    try { localStorage.setItem(PROGRAM_KEY, JSON.stringify(toConfig(tpl, ans, built))); } catch {}
+  };
+
   const openFan = () => {
     if (!tpl || !ans || !built) return;
     try {
@@ -119,7 +124,7 @@ export default function DesignerPage() {
             <h1 style={{ fontSize: 26, fontWeight: 900, margin: '4px 0 2px' }}>Design your loyalty program in minutes</h1>
             <div style={{ fontSize: 13, color: T.muted }}>Demo simulation. The AI steps are scripted to show how setup will work. Numbers are examples.</div>
           </div>
-          <a href="/game" style={{ ...ghost, textDecoration: 'none' }}>Open the fan app</a>
+          <a href="/game?tab=wallet" style={{ ...ghost, textDecoration: 'none' }}>Open the sample wallet pass</a>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 6, margin: '18px 0' }}>
@@ -180,6 +185,15 @@ export default function DesignerPage() {
                   ))}
                 </div>
               </div>
+              <div>
+                <div style={label}>How often does a regular visit?</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                  {([[7, 'Weekly'], [14, 'Every 2 weeks'], [28, 'Monthly']] as const).map(([g, l]) => (
+                    <button key={g} onClick={() => setAns({ ...ans, visitGap: g })} style={{ ...ghost, padding: '7px 12px', borderColor: ans.visitGap === g ? T.orange : T.border, color: ans.visitGap === g ? T.orange : T.text, background: ans.visitGap === g ? `${T.orange}18` : 'transparent' }}>{l}</button>
+                  ))}
+                </div>
+                <div style={{ fontSize: 11, color: T.faint, marginTop: 4 }}>Sets when a member counts as At risk ({gapThresholds(ans.visitGap).atRisk} days) and Lapsed ({gapThresholds(ans.visitGap).lapsed} days). Estimated starting point, to be tested in the pilot.</div>
+              </div>
               <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, cursor: 'pointer' }}>
                 <input type="checkbox" checked={ans.pledge} onChange={e => setAns({ ...ans, pledge: e.target.checked })} style={{ marginTop: 3, accentColor: T.orange }} />
                 <span>Give 25 cents per confirmed purchase to the school or team fund. Fixed amount, no draws.</span>
@@ -234,7 +248,7 @@ export default function DesignerPage() {
                       </tbody>
                     </table>
                     <div style={{ fontSize: 12, color: T.muted, marginTop: 8, lineHeight: 1.5 }}>
-                      Steps are set at {built.ladder.join(', ')} average checks. New fans start with {built.starter} point{built.starter === 1 ? '' : 's'}, never enough for Bronze on the first purchase. Estimates leave out starter and referral points.
+                      Steps are set at {built.ladder.join(', ')} average checks. New fans start with {built.starter} point{built.starter === 1 ? '' : 's'} (about {Math.round((built.starter / built.tiers[0].at) * 100)}% of {built.tiers[0].name}), never enough for {built.tiers[0].name} on the first purchase. Estimates leave out starter and referral points. {EXPIRY_RULE}
                     </div>
                   </div>
 
@@ -251,7 +265,7 @@ export default function DesignerPage() {
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: T.faint, marginTop: 3 }}><span>0%</span><span>Aim under 4%</span><span>Hard stop 5%</span></div>
                     <div style={{ fontSize: 12, color: T.muted, marginTop: 8, lineHeight: 1.5 }}>
-                      Full cycle menu value ${built.menuTotal.toFixed(2).replace('.00', '')}, real cost ${built.realCost.toFixed(2)}. Rewards {(built.baseShare * 100).toFixed(1)}%, bonuses {(built.bonusShare * 100).toFixed(1)}%.
+                      Full cycle menu value ${built.menuTotal.toFixed(2).replace('.00', '')} (about {((built.menuTotal / built.tiers[2].at) * 100).toFixed(1)}% of the spend that unlocks it), real cost ${built.realCost.toFixed(2)} (about {((built.realCost / built.tiers[2].at) * 100).toFixed(1)}%). The meter uses real cost. Rewards {(built.baseShare * 100).toFixed(1)}%, bonuses {(built.bonusShare * 100).toFixed(1)}%.
                     </div>
                     {built.verdict !== 'ok' && (
                       <div style={{ marginTop: 10, padding: 10, borderRadius: 10, background: `${meterColor}18`, border: `1px solid ${meterColor}55`, fontSize: 12 }}>
@@ -277,7 +291,7 @@ export default function DesignerPage() {
                       );
                     })}
                     <div style={{ fontSize: 12, color: T.muted, borderTop: `1px solid ${T.border}`, paddingTop: 8, lineHeight: 1.6 }}>
-                      Always included: private feedback (3 points), friend pass (25 points each after the friend's first purchase), win-back nudge at 30 days, weekly digest (2 messages a week at most, none from 9 PM to 8 AM){ans.pledge ? ', school fund pledge' : ''}.
+                      Always included: private feedback (3 points), friend pass (25 points each after the friend's first purchase), win-back nudge at {gapThresholds(ans.visitGap).lapsed} days without a visit (At risk at {gapThresholds(ans.visitGap).atRisk}), a third visit badge at no cost, reward redeemed confirmation and one points expiry reminder, weekly digest (2 messages a week at most, none from 9 PM to 8 AM){ans.pledge ? ', school fund pledge' : ''}.
                       {ans.gameNight && <><br />Game night offer: {tpl.gameNight.offer}. Badge: {tpl.gameNight.badge}.</>}
                     </div>
                   </div>
@@ -290,9 +304,9 @@ export default function DesignerPage() {
                       <div style={{ width: 44, height: 44, borderRadius: '50%', background: `linear-gradient(135deg, ${T.orange}, ${T.purple})`, display: 'grid', placeItems: 'center', fontSize: 22 }}>{tpl.emblem}</div>
                       <div><div style={{ fontWeight: 800, fontSize: 14 }}>{tpl.gameNight.badge}</div><div style={{ fontSize: 12, color: T.muted }}>Earned by buying in 3 game weeks in a row</div></div>
                     </div>
-                    <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>Perks for Silver and Gold holders (pick up to 3). No cash value, same for every fan.</div>
+                    <div style={{ fontSize: 12, color: T.muted, marginTop: 10 }}>Perks for {built.tiers[1].name} and {built.tiers[2].name} holders (pick up to 3). No cash value, same for every fan.</div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-                      {PERKS.map(pk => {
+                      {tpl.perks.map(pk => {
                         const on = ans.perks.includes(pk);
                         return <button key={pk} onClick={() => setAns({ ...ans, perks: on ? ans.perks.filter(x => x !== pk) : ans.perks.length < 3 ? [...ans.perks, pk] : ans.perks })} style={{ ...ghost, fontSize: 12, padding: '6px 10px', borderColor: on ? T.teal : T.border, color: on ? T.teal : T.text, background: on ? `${T.teal}18` : 'transparent' }}>{pk}</button>;
                       })}
@@ -339,7 +353,7 @@ export default function DesignerPage() {
                     <div style={{ fontSize: 12, color: T.muted }}>Monthly sales: ${sales.toLocaleString()}</div>
                   </div>
                   <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
-                    {([['share', '3% of loyalty spend plus setup (current)'], ['hybrid', '$49 flat plus $3 per new customer (proposed)']] as const).map(([k, l]) => (
+                    {([['share', '3% of loyalty spend plus setup (earlier idea)'], ['hybrid', '$39 to $79 a month plus $3 per new customer (working plan)']] as const).map(([k, l]) => (
                       <button key={k} onClick={() => setPriceMode(k)} style={{ ...ghost, fontSize: 12, padding: '6px 10px', borderColor: priceMode === k ? T.orange : T.border, color: priceMode === k ? T.orange : T.text }}>{l}</button>
                     ))}
                   </div>
@@ -360,7 +374,7 @@ export default function DesignerPage() {
                     </table>
                   </div>
                   <div style={{ fontSize: 11, color: T.faint, marginTop: 6, lineHeight: 1.5 }}>
-                    Assumes 35% margin on new sales. Current: a placeholder 3% Arenza share of loyalty spend and $150 per 3 month season. Proposed: $49 a month plus $3 per new customer, counting 1.5 purchases per new customer. New sales are assumptions, not results. If few purchases are truly new, the net can be negative.
+                    Assumes 35% margin on new sales. Current: a placeholder 3% Arenza share of loyalty spend and $150 per 3 month season. Working plan, not final: $39 to $79 a month plus $3 per new customer. This table uses $49 as the example, counting 1.5 purchases per new customer. New sales are assumptions, not results. If few purchases are truly new, the net can be negative.
                   </div>
                 </div>
 
@@ -399,12 +413,12 @@ export default function DesignerPage() {
               <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 7, fontSize: 13 }}>
                 <div style={{ color: publishing >= 1 ? T.green : T.faint }}>{publishing >= 1 ? '✓' : '○'} Rules engine passed ({pct.toFixed(1)}% reward cost)</div>
                 <div style={{ color: publishing >= 2 ? T.green : T.faint }}>{publishing >= 2 ? '✓' : '○'} Steps locked for 90 days (rewards may only get more generous)</div>
-                <div style={{ color: publishing >= 3 ? T.green : T.faint }}>{publishing >= 3 ? '✓' : '○'} Live in the fan app and on your staff keypad</div>
+                <div style={{ color: publishing >= 3 ? T.green : T.faint }}>{publishing >= 3 ? '✓' : '○'} Live on the wallet pass and your staff screen</div>
               </div>
             </div>
 
             {publishing >= 3 && (
-              <a href="/game/hub" style={{ alignSelf: 'flex-start', background: T.orange, color: '#fff', fontWeight: 800, fontSize: 14, borderRadius: 10, padding: '10px 16px', textDecoration: 'none' }}>See it run in your hub (sample)</a>
+              <a href="/game/hub?program=mine" onClick={saveProgram} style={{ alignSelf: 'flex-start', background: T.orange, color: '#fff', fontWeight: 800, fontSize: 14, borderRadius: 10, padding: '10px 16px', textDecoration: 'none' }}>See your program run in the hub (sample)</a>
             )}
             {publishing >= 3 && (
               <div className="dz-two dz-in">
@@ -448,8 +462,8 @@ export default function DesignerPage() {
                       </div>
                     );
                   })()}
-                  <button style={{ ...btn(T.teal), marginTop: 12, width: '100%' }} onClick={openFan}>Open this program in the fan app</button>
-                  <div style={{ fontSize: 11, color: T.faint, marginTop: 6 }}>Opens the Wallet tab, Pass section, using your program. Replay the flow there.</div>
+                  <button style={{ ...btn(T.teal), marginTop: 12, width: '100%' }} onClick={openFan}>Open this program as a wallet pass</button>
+                  <div style={{ fontSize: 11, color: T.faint, marginTop: 6 }}>Opens the sample wallet pass using your program. Replay the flow there.</div>
                 </div>
 
                 <div style={card}>
@@ -464,6 +478,8 @@ export default function DesignerPage() {
                       ['Repeat fans (2 or more in 30 days)', '44'],
                       ['Rewards redeemed and real cost', `${redeemed} · $${Math.round(rcost)}`],
                       ['Game night purchases', '36'],
+                      ['New to this merchant (the $3 count)', '31'],
+                      ['Points outstanding (sample)', `${(purchases * 52).toLocaleString()} · about $${Math.round(purchases * 52 * (built.realCost / built.tiers[2].at))} at real cost`],
                     ];
                     return (
                       <div style={{ marginTop: 8 }}>
@@ -472,7 +488,7 @@ export default function DesignerPage() {
                             <span style={{ color: T.muted }}>{k}</span><b>{v}</b>
                           </div>
                         ))}
-                        <div style={{ fontSize: 11, color: T.faint, marginTop: 6 }}>Example only. Real reports use confirmed ledger numbers.</div>
+                        <div style={{ fontSize: 11, color: T.faint, marginTop: 6 }}>Illustrative numbers. Real reports use confirmed ledger numbers and compare members with non members.</div>
                       </div>
                     );
                   })()}
