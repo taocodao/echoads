@@ -3,6 +3,8 @@ import { PROGRAM_KEY, TEMPLATES, type ProgramConfig } from '../../lib/programDes
 
 export const MIN_SPEND = 3;
 export const COOLDOWN_MIN = 30;
+export const FEEDBACK_POINTS = 3;
+export const FRIEND_POINTS = 25;
 export const WEEKLY_CAP = 2;
 export const EXPIRY_RULE = 'Points expire after 12 months with no visit. One reminder goes out 30 days before. Staff corrections never expire or start messages.';
 
@@ -63,7 +65,7 @@ export interface HubState {
   day: number; clock: string; tab: Tab; view: View; who: 'dan' | 'maya';
   points: number; visits: number; lastVisitDay: number; joined: boolean; precredited: boolean;
   seg: Seg; banners: Msg[]; inbox: Msg[]; redeemed: boolean; reuseTried: boolean;
-  hours: string; note: string; badge: boolean; consent: boolean; thirdVisit: boolean;
+  hours: string; note: string; badge: boolean; consent: boolean; thirdVisit: boolean; feedback: boolean; friend: boolean;
   staff: { receipt: string; amount: number; result: string; log: string[] };
   autos: Record<string, boolean>; timeline: string[];
   sent: { vip: boolean; lapsed: boolean };
@@ -74,9 +76,9 @@ export const initial: HubState = {
   day: 1, clock: 'Day 1, 9:00 AM', tab: 'program', view: 'lock', who: 'maya',
   points: 0, visits: 0, lastVisitDay: 0, joined: false, precredited: false,
   seg: 'New', banners: [], inbox: [], redeemed: false, reuseTried: false,
-  hours: 'Mon to Fri 6 AM to 6 PM, Sat 7 AM to 4 PM', note: '', badge: false, consent: false, thirdVisit: false,
+  hours: 'Mon to Fri 6 AM to 6 PM, Sat 7 AM to 4 PM', note: '', badge: false, consent: false, thirdVisit: false, feedback: false, friend: false,
   staff: { receipt: '', amount: 0, result: '', log: [] },
-  autos: { Welcome: false, Progress: false, 'Tier nudge': false, 'Reward redeemed': false, 'Review ask': false, Birthday: false, 'Win back': false, 'Expiry reminder': false },
+  autos: { Welcome: false, Progress: false, 'Tier nudge': false, 'Reward redeemed': false, 'Review ask': false, 'Private feedback': false, 'Friend pass': false, Birthday: false, 'Win back': false, 'Expiry reminder': false },
   timeline: [], sent: { vip: false, lapsed: false }, winbackSent: false, showResults: false,
 };
 
@@ -159,6 +161,10 @@ export function buildScenes(p: Program): Scene[] {
         return at(o, 'Day 11, 8:20 AM'); } },
     { title: 'Ask for a review at the right moment', tab: 'messages', view: 'lock', apply: s => at(push({ ...s, autos: { ...s.autos, 'Review ask': true } },
         { id: 'r', kind: 'Review ask', title: `Enjoy the ${reward.replace(/^a (free )?/, '')}?`, body: 'If you have a minute, a Google review helps a small shop a lot. No reward is tied to it. Reply STOP to opt out.', channel: 'Text', day: s.day }), 'Day 11, 8:40 AM') },
+    { title: 'Private feedback, separate from reviews', tab: 'messages', view: 'lock', apply: s => at(push({ ...s, feedback: true, points: s.points + FEEDBACK_POINTS, autos: { ...s.autos, 'Private feedback': true } },
+        { id: 'fb', kind: 'Private feedback', title: `Thanks, ${FEEDBACK_POINTS} points added`, body: 'Your note went privately to the owner. It is not posted anywhere.', channel: 'Pass update', day: s.day, quiet: true }), 'Day 12, 9:15 AM') },
+    { title: 'Bring a friend', tab: 'members', view: 'lock', apply: s => at(push({ ...s, friend: true, day: s.day + 2, points: s.points + FRIEND_POINTS, autos: { ...s.autos, 'Friend pass': true } },
+        { id: 'fr', kind: 'Friend pass', title: `+${FRIEND_POINTS} points`, body: 'Your friend Jordan joined and made a first confirmed purchase. Thank you for sharing.', channel: 'Pass update', day: s.day + 2, quiet: true }), 'Day 14, 12:30 PM') },
     { title: 'A birthday surprise', tab: 'messages', view: 'lock', apply: s => at(push({ ...s, day: s.day + 20, autos: { ...s.autos, Birthday: true } },
         { id: 'b', kind: 'Birthday', title: 'Happy birthday, Maya', body: 'A small treat is waiting at the counter this week. It expires in 7 days.', channel: 'Wallet push', day: s.day + 20 }), 'Day 31, 9:00 AM') },
     { title: 'Win back the ones who drift', tab: 'members', view: 'lock', apply: s => {
@@ -177,7 +183,9 @@ export function stateAt(i: number, p: Program = SAMPLE): HubState {
   for (let k = 0; k <= i; k++) s = { ...scenes[k].apply(s), tab: scenes[k].tab, view: scenes[k].view };
   return s;
 }
-export const SCENE_COUNT = 14;
+export const SCENE_COUNT = 16;
+/** Audio file number for each scene. The two new scenes use files 14 and 15. */
+export const AUDIO_FOR_SCENE = [0, 1, 2, 3, 4, 5, 6, 7, 14, 15, 8, 9, 10, 11, 12, 13];
 
 export const SEG_COUNTS: Record<Seg, number> = { New: 34, Regular: 82, VIP: 21, 'At risk': 27, Lapsed: 36 };
 export const SAMPLE_MEMBERS = [
@@ -200,6 +208,8 @@ export const RESULTS = {
     { k: 'Redemption rate', v: '31%' },
     { k: 'Lapsed who returned', v: '9 of 36' },
     { k: 'Review requests sent', v: '58' },
+    { k: 'Private feedback received', v: '27' },
+    { k: 'Friend passes credited', v: '11' },
     { k: 'Opt out rate', v: '2.5%' },
     { k: 'Messages per member per week', v: '1.2' },
   ],

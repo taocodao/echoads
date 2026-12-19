@@ -18,6 +18,24 @@ const T = {
 };
 
 const STAGES = ['Pick', 'Answer', 'Build', 'Publish'];
+const DRAFT_KEY = 'arenza_designer_draft_v1';
+
+// Shrinks the chosen logo to a small square so it is cheap to keep in the draft.
+function shrinkLogo(file: File, done: (url: string) => void) {
+  const r = new FileReader();
+  r.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 96;
+      const g = c.getContext('2d'); if (!g) return;
+      const k = Math.min(96 / img.width, 96 / img.height);
+      g.drawImage(img, (96 - img.width * k) / 2, (96 - img.height * k) / 2, img.width * k, img.height * k);
+      done(c.toDataURL('image/png'));
+    };
+    img.src = String(r.result);
+  };
+  r.readAsDataURL(file);
+}
 const BUILD_LINES = [
   'Reading your answers',
   'Setting steps from your average check',
@@ -55,11 +73,25 @@ export default function DesignerPage() {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const built = useMemo(() => (tpl && ans ? build(tpl, ans) : null), [tpl, ans]);
+  const previewBuilt = built ? { tiers: built.tiers } : null;
   const pct = built ? Math.round(built.totalShare * 1000) / 10 : 0;
+  const [logo, setLogo] = useState('');
+  const [draft, setDraft] = useState<{ tplId: string; ans: Answers; logo: string } | null>(null);
+  const [savedAt, setSavedAt] = useState('');
   const [priceMode, setPriceMode] = useState<'share' | 'hybrid'>('share');
   const rows = useMemo(() => (built ? cases(sales, built.totalShare, 0.35, 0.03, priceMode, ans?.check ?? 25) : []), [built, sales, priceMode, ans]);
 
   useEffect(() => () => { timers.current.forEach(clearTimeout); }, []);
+  useEffect(() => { try { const d = localStorage.getItem(DRAFT_KEY); if (d) setDraft(JSON.parse(d)); } catch {} }, []);
+  useEffect(() => {
+    if (stage !== 1 || !tpl || !ans) return;
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ tplId: tpl.id, ans, logo })); setSavedAt(new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })); } catch {}
+  }, [stage, tpl, ans, logo]);
+  const resume = () => {
+    if (!draft) return;
+    const t = TEMPLATES.find(x => x.id === draft.tplId); if (!t) return;
+    setTpl(t); setAns({ ...answersFor(t), ...draft.ans }); setLogo(draft.logo || ''); setStage(1);
+  };
   const later = (fn: () => void, ms: number) => { timers.current.push(setTimeout(fn, ms)); };
 
   const pick = (t: Template) => { setTpl(t); setAns(answersFor(t)); setStage(1); setFixNote(''); setTryIdx(null); };
@@ -137,6 +169,12 @@ export default function DesignerPage() {
         </div>
 
         {/* Stage 0 */}
+        {stage === 0 && draft && (
+          <div style={{ ...card, marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+            <span style={{ fontSize: 14 }}>You have a saved draft: <b>{draft.ans.name}</b></span>
+            <button style={btn(T.orange)} onClick={resume}>Resume draft</button>
+          </div>
+        )}
         {stage === 0 && (
           <div className="dz-in">
             <div style={{ ...label, marginBottom: 10 }}>Pick the template closest to your business</div>
@@ -163,7 +201,24 @@ export default function DesignerPage() {
               <span style={{ fontSize: 28 }}>{tpl.icon}</span>
               <div><div style={{ fontWeight: 800, fontSize: 17 }}>{tpl.name}</div><div style={{ fontSize: 12, color: T.muted }}>Answers are prefilled. Change what you need.</div></div>
             </div>
+            {(() => {
+              const checks = [ans.name.trim().length > 0, !!logo, !!ans.goal, !!ans.visitGap];
+              const done = checks.filter(Boolean).length;
+              return (
+                <div style={{ marginTop: 12 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: T.muted }}><span>Setup {Math.round((done / checks.length) * 100)}% complete</span><span>{savedAt ? `Draft saved at ${savedAt}` : 'Draft saves as you go'}</span></div>
+                  <div style={{ height: 5, borderRadius: 3, background: 'rgba(255,255,255,0.1)', marginTop: 4 }}><div style={{ height: 5, borderRadius: 3, width: `${(done / checks.length) * 100}%`, background: T.teal, transition: 'width .3s' }} /></div>
+                </div>);
+            })()}
             <div className="dz-two" style={{ marginTop: 16 }}>
+              <div>
+                <div style={label}>Logo (required)</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 6 }}>
+                  <div style={{ width: 48, height: 48, borderRadius: 10, border: `1px dashed ${logo ? T.teal : T.red}`, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', fontSize: 11, color: T.muted }}>{logo ? <img src={logo} alt="Logo" style={{ width: 48, height: 48, objectFit: 'contain' }} /> : 'None'}</div>
+                  <input type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; if (f) shrinkLogo(f, setLogo); }} style={{ fontSize: 12, color: T.muted, maxWidth: 190 }} />
+                </div>
+                <div style={{ fontSize: 11, color: T.faint, marginTop: 4 }}>Shown on the wallet pass and the join screen.</div>
+              </div>
               <div>
                 <div style={label}>Business name</div>
                 <input value={ans.name} maxLength={28} onChange={e => setAns({ ...ans, name: e.target.value })} style={{ width: '100%', boxSizing: 'border-box', marginTop: 6, padding: '10px 12px', borderRadius: 8, border: `1px solid ${T.border}`, background: T.surface2, color: T.text, fontSize: 15 }} />
@@ -203,9 +258,27 @@ export default function DesignerPage() {
                 <span>Show one offer during game streams. Same offer for every fan who joins the game.</span>
               </label>
             </div>
+            <div style={{ marginTop: 16 }}>
+              <div style={label}>Live preview</div>
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 8 }}>
+                <div style={{ width: 200, borderRadius: 14, background: T.surface2, border: `1px solid ${T.border}`, padding: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{logo ? <img src={logo} alt="" style={{ width: 28, height: 28, objectFit: 'contain' }} /> : <span style={{ width: 28, height: 28, borderRadius: 6, background: T.faint }} />}<b style={{ fontSize: 14 }}>{ans.name || 'Your business'}</b></div>
+                  <div style={{ fontSize: 12, color: T.muted, marginTop: 8 }}>Wallet pass</div>
+                  <div style={{ fontSize: 22, fontWeight: 800, marginTop: 2 }}>{built ? built.starter : 0}<span style={{ fontSize: 12, color: T.muted, fontWeight: 600 }}> points</span></div>
+                  <div style={{ fontSize: 11, color: T.muted, marginTop: 4 }}>{previewBuilt ? `${previewBuilt.tiers[0].name}: ${previewBuilt.tiers[0].at} points` : ''}</div>
+                </div>
+                <div style={{ width: 200, borderRadius: 14, background: T.surface2, border: `1px solid ${T.border}`, padding: 12, textAlign: 'center' }}>
+                  <div style={{ fontWeight: 800, fontSize: 14 }}>{ans.name || 'Your business'}</div>
+                  <div style={{ fontSize: 12, color: T.muted, margin: '6px 0 10px' }}>Join our rewards. {built ? built.starter : 0} starter points.</div>
+                  <div style={{ background: T.orange, borderRadius: 8, padding: '6px 0', fontSize: 12, fontWeight: 800 }}>Join with one tap</div>
+                  <div style={{ fontSize: 10, color: T.muted, marginTop: 6 }}>First name and phone. Text consent is an unticked box.</div>
+                </div>
+              </div>
+            </div>
             <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
               <button style={ghost} onClick={() => setStage(0)}>Back</button>
-              <button style={btn(T.orange)} onClick={startBuild}>Build my program</button>
+              <button style={{ ...btn(T.orange), opacity: logo && ans.name.trim() ? 1 : 0.45 }} disabled={!logo || !ans.name.trim()} onClick={startBuild}>Build my program</button>
+              {!logo && <span style={{ alignSelf: 'center', fontSize: 12, color: T.amber }}>Add a logo to continue</span>}
             </div>
           </div>
         )}

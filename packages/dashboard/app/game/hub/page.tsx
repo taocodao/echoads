@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SAMPLE, MIN_SPEND, COOLDOWN_MIN, WEEKLY_CAP, SEG_COUNTS, SAMPLE_MEMBERS, RESULTS, stateAt, tierOf, nextTier, buildScenes, loadHubProgram, messagesThisWeek, type HubState, type Tab, type Program } from './lib/hub';
+import { SAMPLE, MIN_SPEND, COOLDOWN_MIN, WEEKLY_CAP, SCENE_COUNT, FEEDBACK_POINTS, FRIEND_POINTS, AUDIO_FOR_SCENE, SEG_COUNTS, SAMPLE_MEMBERS, RESULTS, stateAt, tierOf, nextTier, buildScenes, loadHubProgram, messagesThisWeek, type HubState, type Tab, type Program } from './lib/hub';
 import { speak, stopVoice, voiceOn, setVoice } from './lib/narrator';
 import narration from './lib/narration.json';
 
@@ -55,6 +55,7 @@ function Console({ s, p }: { s: HubState; p: Program }) {
         {s.sent.vip && <div style={{ marginTop: 10, color: T.green, fontSize: 14 }}>Sent to VIP (21): a perk with no cash value. Texts only go to members who ticked consent.</div>}
         {s.sent.lapsed && <div style={{ marginTop: 4, color: T.green, fontSize: 14 }}>Sent to Lapsed (36): one win back offer only.</div>}
       </div>
+      {s.friend && <div style={{ ...card, borderColor: T.teal }}><b>Friend pass</b><div style={{ color: T.muted, fontSize: 14, marginTop: 4 }}>Maya shared her link. Jordan joined with a first name and phone, and staff confirmed a first purchase. Maya gets {FRIEND_POINTS} points only after that purchase. Sharing alone earns nothing, and each friend counts once.</div></div>}
       <div style={card}>{SAMPLE_MEMBERS.map(m => (<div key={m.name} style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, padding: '5px 0', fontSize: 14 }}><span>{m.name}</span><span style={{ color: T.muted }}>{m.seg} · {m.pts} pts · {m.note}</span></div>))}</div>
     </div>);
   if (s.tab === 'messages') return (
@@ -65,6 +66,8 @@ function Console({ s, p }: { s: HubState; p: Program }) {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           {Object.entries(s.autos).map(([k, on]) => (<span key={k} style={{ borderRadius: 999, padding: '4px 12px', fontSize: 13, background: on ? 'rgba(34,197,94,.18)' : T.s2, color: on ? T.green : T.muted, border: `1px solid ${on ? T.green : T.border}` }}>{k}: {on ? (k === 'Progress' || k === 'Reward redeemed' ? 'quiet update' : 'sent') : 'ready'}</span>))}
         </div></div>
+      {s.feedback && <div style={{ ...card, borderColor: T.teal }}><b>Private feedback</b><div style={{ color: T.muted, fontSize: 14, marginTop: 4 }}>Maya, 4 of 5: "Great cookie, the line was long." Only the owner sees this. It is never posted. {FEEDBACK_POINTS} points, once a week. Not tied to a Google review.</div>
+        <div style={{ color: T.muted, fontSize: 13, marginTop: 6 }}>Separate from the review ask, which is a plain text with no reward attached.</div></div>}
       {s.inbox.map(m => (<div key={m.id} style={card}><div style={{ color: T.gold, fontSize: 12, fontWeight: 700 }}>{m.kind} · {m.channel}</div><b>{m.title}</b><div style={{ color: T.muted, fontSize: 14 }}>{m.body}</div></div>))}
       <div style={{ color: T.muted, fontSize: 13 }}>Every text carries a Reply STOP line and goes only to members who ticked consent. Every email has an unsubscribe link.</div>
     </div>);
@@ -147,16 +150,16 @@ export default function HubPage() {
   const scenes = useMemo(() => buildScenes(prog), [prog]);
   const s = stateAt(i, prog);
 
-  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('scene')); if (q >= 1 && q <= 14) setI(q - 1); setV(voiceOn()); setProg(loadHubProgram()); return () => stopVoice(); }, []);
+  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('scene')); if (q >= 1 && q <= SCENE_COUNT) setI(q - 1); setV(voiceOn()); setProg(loadHubProgram()); return () => stopVoice(); }, []);
 
-  const go = useCallback((n: number) => { run.current++; stopVoice(); setPlaying(false); setI(Math.max(0, Math.min(13, n))); }, []);
+  const go = useCallback((n: number) => { run.current++; stopVoice(); setPlaying(false); setI(Math.max(0, Math.min(SCENE_COUNT - 1, n))); }, []);
   const play = useCallback(async (from: number) => {
     const id = ++run.current; setPlaying(true);
-    for (let k = from; k < 14; k++) {
+    for (let k = from; k < SCENE_COUNT; k++) {
       if (run.current !== id) return;
       setI(k);
       const talk = !prog.custom;
-      if (talk) await speak(k);
+      if (talk) await speak(AUDIO_FOR_SCENE[k]);
       if (run.current !== id) return;
       await new Promise(r => setTimeout(r, talk && voiceOn() ? 900 : 4500));
     }
@@ -173,7 +176,7 @@ export default function HubPage() {
         <b style={{ marginRight: 'auto' }}>Arenza Loyalty Hub</b>
         <button style={btn} onClick={() => go(i - 1)} disabled={i === 0}>Back</button>
         {playing ? <button style={{ ...btn, background: T.orange }} onClick={pause}>Pause</button> : <button style={{ ...btn, background: T.orange }} onClick={() => play(i)}>Play</button>}
-        <button style={btn} onClick={() => go(i + 1)} disabled={i === 13}>Next</button>
+        <button style={btn} onClick={() => go(i + 1)} disabled={i === SCENE_COUNT - 1}>Next</button>
         <button style={btn} onClick={() => go(0)}>Reset</button>
         {!prog.custom && <button style={btn} aria-pressed={voice} onClick={() => { setVoice(!voice); setV(!voice); }}>Voice {voice ? 'on' : 'off'}</button>}
       </div>
